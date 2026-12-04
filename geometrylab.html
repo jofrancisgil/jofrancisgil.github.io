@@ -3,32 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laboratori de Geometria: Polígons i Políedres</title>
-    <!-- Importem Three.js -->
+    <title>GeoLab Interactiu — Laboratori de Geometria: Polígons i Políedres</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        /* ESTILS CSS VIBRANTS */
         :root {
             --grad-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --grad-secondary: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
-            --grad-accent: linear-gradient(to right, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            --grad-secondary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --grad-accent: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
             --text-dark: #2d3436;
             --glass-bg: rgba(255, 255, 255, 0.95);
         }
 
         body {
-            font-family: 'Segoe UI', sans-serif;
-            /* Fons animat divertit */
+            font-family: 'Inter', 'Segoe UI', sans-serif;
             background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
             background-size: 400% 400%;
             animation: gradientBG 15s ease infinite;
             color: var(--text-dark);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
             min-height: 100vh;
+            margin: 0;
         }
 
         @keyframes gradientBG {
@@ -37,606 +38,1890 @@
             100% { background-position: 0% 50%; }
         }
 
-        h1 { 
-            color: white; 
-            margin-bottom: 5px; 
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            font-size: 2.5em;
+        .hero-title {
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
         }
-        p.subtitle { color: rgba(255,255,255,0.9); margin-top: 0; font-size: 1.1em; }
 
-        .app-container {
+        .hero-subtitle {
+            color: rgba(255, 255, 255, 0.94);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+        }
+
+        .app-glass {
             background: var(--glass-bg);
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 1100px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
         }
 
-        /* Pestanyes */
-        .tabs { display: flex; background: white; border-bottom: 1px solid #eee; }
         .tab-btn {
-            flex: 1; padding: 20px; border: none; background: none;
-            color: #b2bec3; font-size: 1.2em; cursor: pointer; transition: 0.3s; font-weight: 800;
-            text-transform: uppercase; letter-spacing: 1px;
-        }
-        .tab-btn:hover { color: #6c5ce7; background: #f8f9fa; }
-        .tab-btn.active { 
-            color: #6c5ce7; 
-            border-bottom: 4px solid #6c5ce7;
-            background: linear-gradient(to bottom, #fff 0%, #f1f2f6 100%);
+            position: relative;
+            color: #b2bec3;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            transition: all 0.25s ease;
         }
 
-        .content-area {
-            display: flex;
-            flex-wrap: wrap;
-            padding: 30px;
-            gap: 30px;
+        .tab-btn:hover {
+            color: #6c5ce7;
+            background: #f8f9fa;
         }
 
-        /* Panell Visual */
-        .display-panel {
-            flex: 2; min-width: 300px; height: 550px;
-            background-color: #ffffff; border-radius: 15px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
-            border: 1px solid #dfe6e9; position: relative;
-            overflow: hidden;
-            touch-action: none;
+        .tab-btn.active {
+            color: #6c5ce7;
+            background: linear-gradient(to bottom, #ffffff 0%, #f1f2f6 100%);
         }
 
-        /* Panell Controls */
-        .controls-panel { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 20px; }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--grad-primary);
+        }
 
         .control-card {
-            background: #fff; border: none;
-            border-radius: 12px; padding: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, opacity 0.2s ease;
         }
-        .control-card:hover { transform: translateY(-2px); }
-        
-        .control-card h3 { 
-            margin-top: 0; 
-            background: -webkit-linear-gradient(45deg, #6c5ce7, #a29bfe);
+
+        .heading-gradient {
+            background: linear-gradient(45deg, #667eea, #764ba2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-size: 1.2em; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px;
+            border-bottom: 2px solid #f1f2f6;
         }
 
-        label { display: block; font-weight: bold; margin-bottom: 10px; color: #636e72; font-size: 0.95em; }
-        
-        /* Custom Range Slider - ARA MÉS FOSC I VISIBLE */
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; background: transparent; cursor: pointer;
-        }
-        
-        /* La barra (track) ara és grisa fosc */
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 8px; 
-            background: #636e72; /* Gris fosc per contrastar amb el fons blanc */
+        input[type="range"].geo-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
             border-radius: 4px;
-        }
-        
-        /* El botó (thumb) */
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
-            background: #6c5ce7; margin-top: -8px; 
-            border: 3px solid #ffffff; /* Vora blanca per separar de la línia fosca */
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            background: #636e72;
+            outline: none;
+            cursor: pointer;
         }
 
-        /* Suport per a Firefox */
-        input[type=range]::-moz-range-track {
-            width: 100%; height: 8px; background: #636e72; border-radius: 4px;
-        }
-        input[type=range]::-moz-range-thumb {
-            height: 24px; width: 24px; border: 3px solid #ffffff; border-radius: 50%;
+        input[type="range"].geo-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
             background: #6c5ce7;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
         }
 
-        /* Botons d'opcions */
-        .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .btn-option {
-            padding: 12px; border: 2px solid #dfe6e9; background: white;
-            color: #b2bec3; border-radius: 10px; cursor: pointer; transition: 0.2s;
-            font-size: 1em; font-weight: bold;
+        input[type="range"].geo-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #5b4bc4;
         }
-        .btn-option:hover { border-color: #6c5ce7; color: #6c5ce7; }
-        .btn-option.active { 
-            background: var(--grad-primary); 
-            color: white; border: none;
+
+        input[type="range"].geo-slider::-moz-range-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #6c5ce7;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        input[type="range"].geo-slider:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-option {
+            padding: 10px 12px;
+            border: 2px solid #dfe6e9;
+            background: #ffffff;
+            color: #636e72;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .btn-option:hover {
+            border-color: #6c5ce7;
+            color: #6c5ce7;
+        }
+
+        .btn-option.active {
+            background: var(--grad-primary);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(118, 75, 162, 0.35);
+        }
+
+        .btn-platonic {
+            padding: 8px 6px;
+            background: #dfe6e9;
+            color: #2d3436;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn-platonic:hover {
+            background: #b2bec3;
+            color: #ffffff;
+        }
+
+        .btn-platonic.active {
+            background: var(--grad-primary);
+            color: #ffffff;
             box-shadow: 0 4px 10px rgba(118, 75, 162, 0.3);
         }
 
-        .platonic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-        .btn-platonic {
-            padding: 8px; background: #dfe6e9; color: #636e72; border: none;
-            border-radius: 8px; font-size: 0.85em; cursor: pointer; font-weight: 600;
+        .chip-btn {
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1.5px solid #dfe6e9;
+            background: #f8f9fa;
+            color: #636e72;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
             transition: 0.2s;
+            text-align: center;
         }
-        .btn-platonic:hover { background: #b2bec3; color: white; }
 
-        /* Estadístiques */
+        .chip-btn:hover {
+            border-color: #6c5ce7;
+            color: #6c5ce7;
+        }
+
+        .chip-btn.active {
+            background: #ececf9;
+            border-color: #6c5ce7;
+            color: #6c5ce7;
+        }
+
         .stats-card {
             background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-            padding: 20px; border-radius: 12px; 
+            border-radius: 14px;
             border-left: 6px solid #00b894;
-        }
-        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1em; }
-        .stat-val { font-weight: 800; color: #2d3436; }
-        .euler-check { 
-            font-size: 0.85em; color: white; background: #00b894; 
-            padding: 5px 10px; border-radius: 15px; text-align: center; margin-top: 10px; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
 
-        /* Instruccions 2D */
-        .hint-text {
-            font-size: 0.9em; color: #6c5ce7; background: #ececf9; padding: 8px 15px;
-            border-radius: 20px; margin-top: 15px; display: inline-block; font-weight: 600;
+        .euler-pill {
+            background: #00b894;
+            color: #ffffff;
+            border-radius: 15px;
+            font-weight: 700;
         }
 
-        /* Visibilitat modes */
-        .mode-2d-only { display: block; }
-        .mode-3d-only { display: none; }
-        body.mode-3d .mode-2d-only { display: none; }
-        body.mode-3d .mode-3d-only { display: block; }
+        .btn-cyan-grad {
+            background: var(--grad-secondary);
+            color: #1e272e;
+            box-shadow: 0 3px 10px rgba(79, 172, 254, 0.35);
+        }
 
+        .btn-pink-grad {
+            background: var(--grad-accent);
+            color: #2d3436;
+            box-shadow: 0 3px 10px rgba(255, 154, 158, 0.4);
+        }
+
+        .control-disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .cursor-grab { cursor: grab; }
+        .cursor-grabbing { cursor: grabbing; }
     </style>
 </head>
-<body class="mode-2d">
+<body class="flex flex-col items-center px-3 sm:px-6 py-4 sm:py-6 antialiased">
 
-    <h1>GeoLab Interactiu</h1>
-    <p class="subtitle">Explora, deforma i construeix polígons</p>
+    <!-- CAPÇALERA -->
+    <header class="text-center mb-4 max-w-3xl">
+        <h1 class="hero-title text-3xl sm:text-4xl md:text-[2.55rem] font-extrabold tracking-tight leading-tight">
+            GeoLab Interactiu
+        </h1>
+        <p class="hero-subtitle text-sm sm:text-lg font-medium mt-1">
+            Explora, deforma, desplega i construeix polígons i políedres
+        </p>
+    </header>
 
-    <div class="app-container">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="setMode('2d')">🎨 2D: Polígons</button>
-            <button class="tab-btn" onclick="setMode('3d')">🧊 3D: Volums</button>
-        </div>
+    <!-- CONTENIDOR PRINCIPAL -->
+    <main class="app-glass w-full max-w-[1180px] overflow-hidden flex flex-col">
 
-        <div class="content-area">
-            <div class="display-panel" id="canvasContainer"></div>
+        <!-- PESTANYES -->
+        <nav class="flex bg-white border-b border-slate-100" role="tablist">
+            <button
+                id="tab2D"
+                type="button"
+                onclick="setMode('2d')"
+                class="tab-btn active flex-1 py-4 px-3 text-base sm:text-lg uppercase cursor-pointer"
+                role="tab"
+                aria-selected="true"
+            >
+                🎨 2D: Polígons
+            </button>
+            <button
+                id="tab3D"
+                type="button"
+                onclick="setMode('3d')"
+                class="tab-btn flex-1 py-4 px-3 text-base sm:text-lg uppercase cursor-pointer"
+                role="tab"
+                aria-selected="false"
+            >
+                🧊 3D: Volums
+            </button>
+        </nav>
 
-            <div class="controls-panel">
-                
-                <!-- CONTROL: Base Polígon (Comú o 2D) -->
-                <div class="control-card" id="baseControls">
-                    <h3>Base Geomètrica</h3>
-                    <label>Costats: <span id="sidesVal" style="color:#6c5ce7; font-size:1.2em;">4</span></label>
-                    <input type="range" id="sidesRange" min="3" max="15" value="4">
-                    <div id="shapeName" style="font-weight:800; color: #2d3436; margin-top:5px; font-size:1.1em;">Quadrat</div>
-                    
-                    <div style="margin-top: 20px;">
-                        <label>Mida / Radi:</label>
-                        <input type="range" id="radiusRange" min="1" max="5" step="0.1" value="3">
+        <!-- ÀREA DE CONTINGUT -->
+        <div class="flex flex-col lg:flex-row p-4 sm:p-6 gap-6">
+
+            <!-- PANELL VISUAL -->
+            <section
+                id="canvasContainer"
+                class="relative w-full lg:flex-[2] h-[440px] sm:h-[540px] lg:h-[600px] bg-white rounded-[16px] border border-[#dfe6e9] overflow-hidden select-none touch-none"
+                style="box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);"
+            >
+                <!-- Canvas 2D -->
+                <canvas id="canvas2D" class="w-full h-full block"></canvas>
+
+                <!-- Visor WebGL 3D -->
+                <div id="container3D" class="w-full h-full hidden cursor-grab"></div>
+
+                <!-- BARRA SUPERIOR FLOTANT -->
+                <div class="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 z-10">
+                    <!-- Controls d'estil 3D -->
+                    <div id="bar3DStyle" class="hidden pointer-events-auto items-center gap-1 bg-white/90 backdrop-blur-md border border-[#dfe6e9] p-1 rounded-xl shadow-sm">
+                        <button id="styleSolid" type="button" onclick="set3DStyle('solid')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white cursor-pointer" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">Sòlid</button>
+                        <button id="styleGlass" type="button" onclick="set3DStyle('glass')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#636e72] hover:text-[#6c5ce7] cursor-pointer">Translúcid</button>
+                        <button id="styleWire" type="button" onclick="set3DStyle('wire')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#636e72] hover:text-[#6c5ce7] cursor-pointer">Filferro</button>
                     </div>
 
-                    <div class="mode-2d-only" style="text-align:center;">
-                        <div class="hint-text">✨ Arrossega els punts!</div>
+                    <!-- Controls càmera 3D -->
+                    <div id="bar3DCam" class="hidden pointer-events-auto items-center gap-1 bg-white/90 backdrop-blur-md border border-[#dfe6e9] p-1 rounded-xl shadow-sm">
+                        <button id="btnAutoSpin" type="button" onclick="toggleAutoSpin()" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white cursor-pointer" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🔄 Auto-gir</button>
+                        <button type="button" onclick="resetCamera()" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#2d3436] hover:bg-slate-100 cursor-pointer">🎯 Centrar</button>
+                    </div>
+
+                    <!-- Exportació PNG / STL -->
+                    <div class="pointer-events-auto ml-auto flex items-center gap-1.5 bg-white/90 backdrop-blur-md border border-[#dfe6e9] p-1 rounded-xl shadow-sm">
+                        <button type="button" onclick="exportPNG()" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#2d3436] hover:bg-slate-100 cursor-pointer" title="Descarrega imatge PNG">📷 PNG</button>
+                        <button id="btnExportSTL" type="button" onclick="exportSTL()" class="hidden px-2.5 py-1 rounded-lg text-xs font-extrabold btn-cyan-grad hover:brightness-95 cursor-pointer" title="Exporta per a impressora 3D">🧊 .STL</button>
                     </div>
                 </div>
 
-                <!-- CONTROL: Opcions 3D -->
-                <div class="control-card mode-3d-only">
-                    <h3>Construcció 3D</h3>
-                    
-                    <label style="margin-bottom:10px">Transformar en:</label>
-                    <div class="option-grid">
-                        <button class="btn-option active" id="btnPrism" onclick="set3DType('prism')">Prisma</button>
-                        <button class="btn-option" id="btnPyramid" onclick="set3DType('pyramid')">Piràmide</button>
+                <!-- BARRA INFERIOR FLOTANT -->
+                <div class="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2 z-10">
+                    <!-- Estat 2D -->
+                    <div id="footer2D" class="w-full flex flex-wrap items-center justify-between gap-2">
+                        <span id="polyStatusBadge" class="pointer-events-auto text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#e6fbf5] text-[#009473] border border-[#b2f0df] shadow-sm">
+                            ✅ Polígon convex
+                        </span>
+                        <span class="pointer-events-auto text-xs font-bold px-3 py-1.5 rounded-full bg-white/92 text-[#636e72] border border-[#dfe6e9] shadow-sm">
+                            ✨ Arrossega els vèrtexs blaus
+                        </span>
                     </div>
 
-                    <div id="heightControl" style="margin-top: 20px;">
-                        <label>Alçada:</label>
-                        <input type="range" id="heightRange" min="1" max="8" step="0.5" value="4">
+                    <!-- Estat 3D -->
+                    <div id="footer3D" class="hidden w-full justify-center">
+                        <span class="pointer-events-auto text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/92 text-[#2d3436] border border-[#dfe6e9] shadow-sm">
+                            🖱️ Arrossega per girar · Roda per fer zoom
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANELL DE CONTROLS -->
+            <aside class="w-full lg:flex-1 flex flex-col gap-4">
+
+                <!-- TARGETA: BASE GEOMÈTRICA -->
+                <div class="control-card p-4 sm:p-5" id="baseControls">
+                    <div class="flex items-center justify-between heading-gradient pb-2 mb-3">
+                        <h2 class="text-base sm:text-lg font-extrabold">Base Geomètrica</h2>
+                        <span id="shapeName" class="text-sm sm:text-base font-extrabold" style="-webkit-text-fill-color:#2d3436; color:#2d3436;">
+                            Quadrat
+                        </span>
                     </div>
 
-                    <div style="margin-top: 25px;">
-                        <label>Sòlids Platònics (Regulars):</label>
-                        <div class="platonic-grid">
-                            <button class="btn-platonic" onclick="setPlatonic('tetrahedron')">Tetraedre (4)</button>
-                            <button class="btn-platonic" onclick="setPlatonic('cube')">Cub (6)</button>
-                            <button class="btn-platonic" onclick="setPlatonic('octahedron')">Octaedre (8)</button>
-                            <button class="btn-platonic" onclick="setPlatonic('dodecahedron')">Dodec. (12)</button>
-                            <button class="btn-platonic" onclick="setPlatonic('icosahedron')">Icos. (20)</button>
+                    <!-- Costats -->
+                    <div id="sidesGroup" class="transition-opacity duration-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="sidesRange" class="text-xs sm:text-sm font-bold text-[#636e72]">Costats:</label>
+                            <span id="sidesVal" class="text-sm font-extrabold text-[#6c5ce7]">4</span>
+                        </div>
+                        <input type="range" id="sidesRange" class="geo-slider" min="3" max="15" value="4">
+                    </div>
+
+                    <!-- Radi -->
+                    <div id="radiusGroup" class="mt-3 transition-opacity duration-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="radiusRange" class="text-xs sm:text-sm font-bold text-[#636e72]">Mida / Radi:</label>
+                            <span id="radiusVal" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full btn-cyan-grad">3.0 u</span>
+                        </div>
+                        <input type="range" id="radiusRange" class="geo-slider" min="1" max="5" step="0.1" value="3">
+                    </div>
+
+                    <!-- Eines d'inspecció 2D -->
+                    <div id="tools2DGroup" class="mt-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" class="chip-btn active" id="chipAngles" onclick="toggle2DOption('showAngles')">📐 Angles</button>
+                            <button type="button" class="chip-btn active" id="chipSides" onclick="toggle2DOption('showSides')">📏 Costats</button>
+                            <button type="button" class="chip-btn" id="chipDiagonals" onclick="toggle2DOption('showDiagonals')">🕸️ Diagonals</button>
+                            <button type="button" class="chip-btn" id="chipSnap" onclick="toggle2DOption('snapGrid')">🧲 Graella (0.5u)</button>
+                        </div>
+                        <button type="button" id="btnResetPoly" onclick="resetRegularPolygon()" class="hidden w-full mt-2.5 py-2 rounded-xl btn-pink-grad font-extrabold text-xs sm:text-sm cursor-pointer hover:brightness-95 transition">
+                            ↺ Restablir polígon regular
+                        </button>
+                    </div>
+
+                    <!-- Selector de base en 3D -->
+                    <div id="customBaseRow" class="hidden mt-3 transition-opacity duration-200">
+                        <label class="block text-xs sm:text-sm font-bold text-[#636e72] mb-1.5">Origen de la base:</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" class="btn-option active" id="btnBaseRegular" onclick="setUseCustomBase(false)">Base Regular</button>
+                            <button type="button" class="btn-option" id="btnBaseCustom" onclick="setUseCustomBase(true)">Polígon 2D</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- ESTADÍSTIQUES -->
-                <div class="stats-card">
+                <!-- TARGETA: CONSTRUCCIÓ I DESPLEGAMENT 3D -->
+                <div class="control-card p-4 sm:p-5 hidden" id="card3DControls">
+                    <h2 class="heading-gradient text-base sm:text-lg font-extrabold pb-2 mb-3">
+                        Construcció i Desplegament 3D
+                    </h2>
+
+                    <label class="block text-xs sm:text-sm font-bold text-[#636e72] mb-1.5">Transformar en:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" class="btn-option active" id="btnPrism" onclick="set3DType('prism')">Prisma</button>
+                        <button type="button" class="btn-option" id="btnPyramid" onclick="set3DType('pyramid')">Piràmide</button>
+                    </div>
+
+                    <!-- Alçada -->
+                    <div id="heightControl" class="mt-3.5 transition-opacity duration-200">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="heightRange" class="text-xs sm:text-sm font-bold text-[#636e72]">Alçada:</label>
+                            <span id="heightVal" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full btn-cyan-grad">4.0 u</span>
+                        </div>
+                        <input type="range" id="heightRange" class="geo-slider" min="1" max="8" step="0.5" value="4">
+                    </div>
+
+                    <!-- Desplegament pla -->
+                    <div class="mt-3.5">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="unfoldRange" class="text-xs sm:text-sm font-bold text-[#636e72]">Desplegament pla (Net):</label>
+                            <span id="unfoldVal" class="text-sm font-extrabold text-[#6c5ce7]">0%</span>
+                        </div>
+                        <input type="range" id="unfoldRange" class="geo-slider" min="0" max="100" step="1" value="0">
+                    </div>
+
+                    <!-- Sòlids Platònics -->
+                    <div class="mt-3.5">
+                        <label class="block text-xs sm:text-sm font-bold text-[#636e72] mb-1.5">Sòlids Platònics (Regulars):</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" class="btn-platonic" id="plat-tetrahedron" onclick="setPlatonic('tetrahedron')">Tetraedre (4)</button>
+                            <button type="button" class="btn-platonic" id="plat-cube" onclick="setPlatonic('cube')">Cub (6)</button>
+                            <button type="button" class="btn-platonic" id="plat-octahedron" onclick="setPlatonic('octahedron')">Octaedre (8)</button>
+                            <button type="button" class="btn-platonic" id="plat-dodecahedron" onclick="setPlatonic('dodecahedron')">Dodec. (12)</button>
+                            <button type="button" class="btn-platonic col-span-2" id="plat-icosahedron" onclick="setPlatonic('icosahedron')">Icosaedre (20)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARGETA: ESTADÍSTIQUES -->
+                <div class="stats-card p-4 sm:p-5">
                     <!-- Stats 2D -->
-                    <div class="mode-2d-only">
-                        <div class="stat-row"><span>Perímetre:</span><span id="perimVal" class="stat-val">0</span></div>
-                        <div class="stat-row"><span>Àrea:</span><span id="areaVal" class="stat-val">0</span></div>
-                        <div class="stat-row" style="font-size:0.8em; color:#636e72; margin-top:5px; border-top:1px solid #ddd; padding-top:5px;">*Càlcul dinàmic activat</div>
+                    <div id="stats2D">
+                        <div class="flex justify-between text-sm sm:text-base mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Perímetre:</span>
+                            <span id="perimVal" class="font-extrabold text-[#2d3436] tabular-nums">0 u</span>
+                        </div>
+                        <div class="flex justify-between text-sm sm:text-base mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Àrea:</span>
+                            <span id="areaVal" class="font-extrabold text-[#6c5ce7] tabular-nums">0 u²</span>
+                        </div>
+                        <div class="flex justify-between text-sm mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Suma angles interiors:</span>
+                            <span id="angleSumVal" class="font-extrabold text-[#00b894] tabular-nums">360°</span>
+                        </div>
+                        <div id="diagCountRow" class="hidden justify-between text-sm mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Diagonals:</span>
+                            <span id="diagCountVal" class="font-extrabold text-[#2d3436] tabular-nums">2</span>
+                        </div>
+
+                        <details class="mt-2.5 bg-white/80 rounded-xl p-2.5 border border-[#dfe6e9] text-xs text-[#636e72]">
+                            <summary class="cursor-pointer font-bold text-[#6c5ce7] outline-none">📐 Fórmules aplicades</summary>
+                            <p id="formula2DText" class="mt-1.5 font-mono text-[11px] leading-relaxed text-[#2d3436]">A = ½ |Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)|</p>
+                        </details>
                     </div>
-                    
+
                     <!-- Stats 3D -->
-                    <div class="mode-3d-only">
-                        <div class="stat-row"><span>Figura:</span><span id="name3D" class="stat-val">...</span></div>
-                        <div style="display:flex; justify-content:space-between; margin-top:10px;">
-                            <div style="text-align:center">
-                                <div style="font-size:0.8em; color:#636e72">Cares</div>
-                                <div id="facesVal" style="font-weight:bold; font-size:1.2em; color:#6c5ce7">0</div>
+                    <div id="stats3D" class="hidden">
+                        <div class="flex justify-between text-sm mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Figura:</span>
+                            <span id="name3D" class="font-extrabold text-[#2d3436]">...</span>
+                        </div>
+                        <div class="flex justify-between text-sm mb-1.5">
+                            <span class="text-[#636e72] font-semibold">Àrea superficial:</span>
+                            <span id="area3DVal" class="font-extrabold text-[#6c5ce7] tabular-nums">0 u²</span>
+                        </div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-[#636e72] font-semibold">Volum:</span>
+                            <span id="vol3DVal" class="font-extrabold text-[#0984e3] tabular-nums">0 u³</span>
+                        </div>
+
+                        <div class="flex justify-around pt-2 border-t border-slate-200/80 text-center">
+                            <div>
+                                <div class="text-[11px] font-semibold text-[#636e72]">Cares (C)</div>
+                                <div id="facesVal" class="font-extrabold text-lg text-[#6c5ce7] tabular-nums">0</div>
                             </div>
-                            <div style="text-align:center">
-                                <div style="font-size:0.8em; color:#636e72">Vèrtexs</div>
-                                <div id="verticesVal" style="font-weight:bold; font-size:1.2em; color:#e17055">0</div>
+                            <div>
+                                <div class="text-[11px] font-semibold text-[#636e72]">Vèrtexs (V)</div>
+                                <div id="verticesVal" class="font-extrabold text-lg text-[#e17055] tabular-nums">0</div>
                             </div>
-                            <div style="text-align:center">
-                                <div style="font-size:0.8em; color:#636e72">Arestes</div>
-                                <div id="edgesVal" style="font-weight:bold; font-size:1.2em; color:#00b894">0</div>
+                            <div>
+                                <div class="text-[11px] font-semibold text-[#636e72]">Arestes (A)</div>
+                                <div id="edgesVal" class="font-extrabold text-lg text-[#00b894] tabular-nums">0</div>
                             </div>
                         </div>
-                        <div class="euler-check">Euler: C + V - A = 2 ✅</div>
+
+                        <div id="eulerText" class="euler-pill text-xs py-1.5 px-3 text-center mt-2.5 shadow-sm">
+                            Euler: C + V - A = 2 ✅
+                        </div>
+
+                        <details class="mt-2.5 bg-white/80 rounded-xl p-2.5 border border-[#dfe6e9] text-xs text-[#636e72]">
+                            <summary class="cursor-pointer font-bold text-[#6c5ce7] outline-none">📐 Fórmules aplicades</summary>
+                            <p id="formula3DText" class="mt-1.5 font-mono text-[11px] leading-relaxed text-[#2d3436]">V = A_base · h</p>
+                        </details>
                     </div>
                 </div>
-            </div>
+
+            </aside>
         </div>
-    </div>
+    </main>
 
     <script>
-        /** ESTAT **/
+        /** ==================== ESTAT GLOBAL ==================== **/
+        const UNIT_PX = 48; // 48px = 1 unitat (u)
         const state = {
             mode: '2d',
             sides: 4,
-            radius: 3,
-            height: 4,
-            type3D: 'prism',
+            radius: 3.0,
+            height: 4.0,
+            unfold: 0, // 0..1
+            type3D: 'prism', // 'prism' | 'pyramid' | 'platonic'
             platonicShape: 'cube',
+            useCustomBase: false,
+            style3D: 'solid', // 'solid' | 'glass' | 'wire'
+            autoSpin: true,
+            // 2D
             vertices2D: [],
-            isDraggingVertex: -1
+            isDeformed: false,
+            isSelfIntersecting: false,
+            isConcave: false,
+            isDraggingVertex: -1,
+            hoveredVertex: -1,
+            showAngles: true,
+            showSides: true,
+            showDiagonals: false,
+            snapGrid: false
         };
 
         // DOM Elements
         const container = document.getElementById('canvasContainer');
+        const canvas2D = document.getElementById('canvas2D');
+        const container3D = document.getElementById('container3D');
         const sidesInput = document.getElementById('sidesRange');
         const radiusInput = document.getElementById('radiusRange');
         const heightInput = document.getElementById('heightRange');
-        const heightControlDiv = document.getElementById('heightControl');
-        const baseControlsDiv = document.getElementById('baseControls');
-        
+        const unfoldInput = document.getElementById('unfoldRange');
+
         const texts = {
             sides: document.getElementById('sidesVal'),
+            radius: document.getElementById('radiusVal'),
+            height: document.getElementById('heightVal'),
+            unfold: document.getElementById('unfoldVal'),
             name: document.getElementById('shapeName'),
             perim: document.getElementById('perimVal'),
             area: document.getElementById('areaVal'),
+            angleSum: document.getElementById('angleSumVal'),
+            diagCount: document.getElementById('diagCountVal'),
+            formula2D: document.getElementById('formula2DText'),
             name3D: document.getElementById('name3D'),
+            area3D: document.getElementById('area3DVal'),
+            vol3D: document.getElementById('vol3DVal'),
             faces: document.getElementById('facesVal'),
             vertices: document.getElementById('verticesVal'),
-            edges: document.getElementById('edgesVal')
+            edges: document.getElementById('edgesVal'),
+            euler: document.getElementById('eulerText'),
+            formula3D: document.getElementById('formula3DText'),
+            badge2D: document.getElementById('polyStatusBadge')
         };
 
-        /** INICIALITZACIÓ 2D **/
-        const canvas2D = document.createElement('canvas');
-        canvas2D.width = 800; canvas2D.height = 550;
+        function updateSliderFill(slider) {
+            const min = parseFloat(slider.min) || 0;
+            const max = parseFloat(slider.max) || 100;
+            const val = parseFloat(slider.value) || 0;
+            const pct = ((val - min) / (max - min)) * 100;
+            slider.style.background = `linear-gradient(to right, #6c5ce7 0%, #4facfe ${pct}%, #636e72 ${pct}%, #636e72 100%)`;
+        }
+
+        /** ==================== MOTOR 2D ==================== **/
         const ctx = canvas2D.getContext('2d');
+        let logicalW = 760, logicalH = 590;
 
-        canvas2D.addEventListener('mousedown', onMouseDown);
-        canvas2D.addEventListener('mousemove', onMouseMove);
-        canvas2D.addEventListener('mouseup', onMouseUp);
-        canvas2D.addEventListener('touchstart', onTouchStart, {passive: false});
-        canvas2D.addEventListener('touchmove', onTouchMove, {passive: false});
-        canvas2D.addEventListener('touchend', onMouseUp);
+        function resizeCanvas2D() {
+            const rect = container.getBoundingClientRect();
+            const newW = Math.max(280, Math.round(rect.width));
+            const newH = Math.max(280, Math.round(rect.height));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        /** INICIALITZACIÓ 3D (THREE.JS) **/
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xffffff); // Blanc per agafar bé les llums de colors
-        
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-        camera.position.set(0, 6, 14);
-        camera.lookAt(0, 0, 0);
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        
-        // IL·LUMINACIÓ VIBRANT (Tipus estudi fotogràfic)
-        scene.add(new THREE.AmbientLight(0xffffff, 0.4)); // Llum base
-        
-        // Llum blava des de l'esquerra
-        const blueLight = new THREE.DirectionalLight(0x00f2fe, 0.8);
-        blueLight.position.set(-5, 5, 5);
-        scene.add(blueLight);
+            if (state.vertices2D.length > 0 && (newW !== logicalW || newH !== logicalH)) {
+                const dx = (newW - logicalW) / 2;
+                const dy = (newH - logicalH) / 2;
+                state.vertices2D.forEach(v => { v.x += dx; v.y += dy; });
+            }
 
-        // Llum rosa/taronja des de la dreta
-        const pinkLight = new THREE.DirectionalLight(0xff0080, 0.8);
-        pinkLight.position.set(5, 5, 5);
-        scene.add(pinkLight);
-
-        // Material 3D - Blanc brillant per reflectir els colors de les llums
-        const matSolid = new THREE.MeshPhysicalMaterial({ 
-            color: 0xffffff, 
-            roughness: 0.2,
-            metalness: 0.1,
-            clearcoat: 0.5,
-            clearcoatRoughness: 0.1,
-            transparent: true, 
-            opacity: 0.95, 
-            side: THREE.DoubleSide 
-        });
-        
-        const matLine = new THREE.LineBasicMaterial({ color: 0x2d3436, linewidth: 2 });
-
-        let mesh3D = null;
-        let edges3D = null;
-
-        /** FUNCIONS **/
-
-        function init() {
-            generateRegularVertices();
-            updateUI();
-            container.appendChild(canvas2D);
-            draw2D();
-            animate();
+            logicalW = newW;
+            logicalH = newH;
+            canvas2D.width = logicalW * dpr;
+            canvas2D.height = logicalH * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (state.mode === '2d') draw2D();
         }
 
         function generateRegularVertices() {
-            state.sides = parseInt(sidesInput.value);
+            state.sides = parseInt(sidesInput.value, 10);
             state.radius = parseFloat(radiusInput.value);
-            
+
             const n = state.sides;
-            const r = state.radius * 45; 
-            const w = canvas2D.width;
-            const h = canvas2D.height;
-            const cx = w/2, cy = h/2;
+            const r = state.radius * UNIT_PX;
+            const cx = logicalW / 2;
+            const cy = logicalH / 2;
 
             state.vertices2D = [];
-            const angleStep = (Math.PI*2)/n;
-            const startAngle = -Math.PI/2;
-            
-            for(let i=0; i<n; i++){
-                const ang = startAngle + i*angleStep;
+            const angleStep = (Math.PI * 2) / n;
+            const startAngle = -Math.PI / 2;
+
+            for (let i = 0; i < n; i++) {
+                const ang = startAngle + i * angleStep;
                 state.vertices2D.push({
-                    x: cx + r*Math.cos(ang),
-                    y: cy + r*Math.sin(ang)
+                    x: cx + r * Math.cos(ang),
+                    y: cy + r * Math.sin(ang)
                 });
+            }
+            state.isDeformed = false;
+            document.getElementById('btnResetPoly').classList.add('hidden');
+        }
+
+        function resetRegularPolygon() {
+            generateRegularVertices();
+            updateUI();
+            draw2D();
+            if (state.mode === '3d') build3DPolyhedron();
+        }
+
+        function snapPointToGrid(x, y) {
+            const step = UNIT_PX / 2; // 0.5 u
+            const cx = logicalW / 2;
+            const cy = logicalH / 2;
+            return {
+                x: cx + Math.round((x - cx) / step) * step,
+                y: cy + Math.round((y - cy) / step) * step
+            };
+        }
+
+        function segmentsIntersect(a, b, c, d) {
+            const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+            return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+        }
+
+        function analyzePolygon2D() {
+            const vs = state.vertices2D;
+            const n = vs.length;
+
+            // 1. Autointersecció
+            let selfInter = false;
+            for (let i = 0; i < n; i++) {
+                const a = vs[i];
+                const b = vs[(i + 1) % n];
+                for (let j = i + 2; j < n; j++) {
+                    if (i === 0 && j === n - 1) continue;
+                    const c = vs[j];
+                    const d = vs[(j + 1) % n];
+                    if (segmentsIntersect(a, b, c, d)) {
+                        selfInter = true;
+                        break;
+                    }
+                }
+                if (selfInter) break;
+            }
+            state.isSelfIntersecting = selfInter;
+
+            // 2. Perímetre i àrea signada (Shoelace)
+            let signedArea = 0;
+            let perim = 0;
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                const dx = vs[j].x - vs[i].x;
+                const dy = vs[j].y - vs[i].y;
+                perim += Math.hypot(dx, dy);
+                signedArea += vs[i].x * vs[j].y - vs[j].x * vs[i].y;
+            }
+            const areaPx = Math.abs(signedArea) / 2;
+            // En pantalla (+Y cap avall), signedArea > 0 és sentit horari (CW)
+            const orientation = signedArea >= 0 ? 1 : -1;
+
+            // 3. Angles INTERIORS exactes (tant per a vèrtexs convexos com còncaus)
+            const anglesDeg = [];
+            let concave = false;
+            for (let i = 0; i < n; i++) {
+                const prev = vs[(i - 1 + n) % n];
+                const curr = vs[i];
+                const next = vs[(i + 1) % n];
+                const v1x = prev.x - curr.x, v1y = prev.y - curr.y; // cap al vèrtex anterior
+                const v2x = next.x - curr.x, v2y = next.y - curr.y; // cap al vèrtex següent
+                const dot = v1x * v2x + v1y * v2y;
+                const cross = v1x * v2y - v1y * v2x;
+                // Quan orientation = +1 (horari), l'interior escombra en sentit antihorari (-orientation) des de v1 fins a v2
+                let ang = Math.atan2(-orientation * cross, dot);
+                if (ang < 0) ang += Math.PI * 2;
+                const deg = ang * (180 / Math.PI);
+                anglesDeg.push(deg);
+                if (deg > 180.2) concave = true;
+            }
+            state.isConcave = !selfInter && concave;
+
+            // Actualitzar estadístiques
+            const pUnits = perim / UNIT_PX;
+            const aUnits = areaPx / (UNIT_PX * UNIT_PX);
+            texts.perim.textContent = pUnits.toFixed(2) + ' u';
+            texts.area.textContent = selfInter ? 'No definida' : aUnits.toFixed(2) + ' u²';
+            texts.angleSum.textContent = selfInter ? '—' : `${(n - 2) * 180}°`;
+            texts.diagCount.textContent = Math.max(0, (n * (n - 3)) / 2);
+
+            if (selfInter) {
+                texts.badge2D.className = 'pointer-events-auto text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#ffeaa7] text-[#b71540] border border-[#fdcb6e] shadow-sm';
+                texts.badge2D.textContent = '⚠️ Polígon autointersecat';
+            } else if (state.isConcave) {
+                texts.badge2D.className = 'pointer-events-auto text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#fff0ed] text-[#d63031] border border-[#fab1a0] shadow-sm';
+                texts.badge2D.textContent = '🔸 Polígon còncau (> 180°)';
+            } else {
+                texts.badge2D.className = 'pointer-events-auto text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#e6fbf5] text-[#009473] border border-[#b2f0df] shadow-sm';
+                texts.badge2D.textContent = '✅ Polígon convex';
+            }
+
+            texts.formula2D.innerHTML = selfInter
+                ? 'Separa els costats creuats per calcular l’àrea.'
+                : `P = Σ Lᵢ = ${pUnits.toFixed(2)} u<br>A = ½ |Σ(xᵢyᵢ₊₁ − xᵢ₊₁yᵢ)| = ${aUnits.toFixed(2)} u²<br>Σ angles = (${n} − 2)·180° = ${(n - 2) * 180}°`;
+
+            return { anglesDeg, orientation };
+        }
+
+        function draw2D() {
+            const w = logicalW;
+            const h = logicalH;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            // Graella centrada
+            const subStep = UNIT_PX / 2;
+            ctx.lineWidth = 1;
+            for (let x = cx % subStep; x < w; x += subStep) {
+                const isMajor = Math.abs(Math.round((x - cx) / subStep)) % 2 === 0;
+                ctx.strokeStyle = isMajor ? '#edf0f5' : '#f7f8fb';
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = cy % subStep; y < h; y += subStep) {
+                const isMajor = Math.abs(Math.round((y - cy) / subStep)) % 2 === 0;
+                ctx.strokeStyle = isMajor ? '#edf0f5' : '#f7f8fb';
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Eixos centrals
+            ctx.strokeStyle = '#dfe6e9';
+            ctx.beginPath();
+            ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+            ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+            ctx.stroke();
+
+            const vs = state.vertices2D;
+            const n = vs.length;
+            if (n < 3) return;
+
+            const { anglesDeg, orientation } = analyzePolygon2D();
+
+            // 1. Diagonals
+            if (state.showDiagonals && n > 3) {
+                ctx.save();
+                ctx.setLineDash([6, 5]);
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = 'rgba(108, 92, 231, 0.45)';
+                for (let i = 0; i < n; i++) {
+                    for (let j = i + 2; j < n; j++) {
+                        if (i === 0 && j === n - 1) continue;
+                        ctx.beginPath();
+                        ctx.moveTo(vs[i].x, vs[i].y);
+                        ctx.lineTo(vs[j].x, vs[j].y);
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+
+            // 2. Omplert amb degradat cian original
+            const gradient = ctx.createLinearGradient(0, 0, w, h);
+            if (state.isSelfIntersecting) {
+                gradient.addColorStop(0, 'rgba(255, 118, 117, 0.30)');
+                gradient.addColorStop(1, 'rgba(253, 203, 110, 0.20)');
+            } else {
+                gradient.addColorStop(0, 'rgba(79, 172, 254, 0.42)');
+                gradient.addColorStop(1, 'rgba(0, 242, 254, 0.14)');
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(vs[0].x, vs[0].y);
+            for (let i = 1; i < n; i++) ctx.lineTo(vs[i].x, vs[i].y);
+            ctx.closePath();
+
+            ctx.fillStyle = gradient;
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = state.isSelfIntersecting ? 'rgba(255, 118, 117, 0.35)' : 'rgba(79, 172, 254, 0.45)';
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = 3.8;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = state.isSelfIntersecting ? '#e17055' : '#0984e3';
+            ctx.stroke();
+
+            // 3. Angles INTERIORS (arc + bisectriu cap a dins)
+            if (state.showAngles && !state.isSelfIntersecting) {
+                ctx.font = '700 12px "Inter", "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                for (let i = 0; i < n; i++) {
+                    const prev = vs[(i - 1 + n) % n];
+                    const curr = vs[i];
+                    const next = vs[(i + 1) % n];
+                    const a1 = Math.atan2(prev.y - curr.y, prev.x - curr.x);
+                    const a2 = Math.atan2(next.y - curr.y, next.x - curr.x);
+                    const isReflex = anglesDeg[i] > 180.2;
+
+                    // Arc interior (anticlockwise = orientation > 0)
+                    ctx.beginPath();
+                    ctx.arc(curr.x, curr.y, 22, a1, a2, orientation > 0);
+                    ctx.strokeStyle = isReflex ? '#e17055' : '#6c5ce7';
+                    ctx.lineWidth = 2.3;
+                    ctx.stroke();
+
+                    // Etiqueta sobre la bisectriu interior
+                    const rad = anglesDeg[i] * (Math.PI / 180);
+                    const bisector = a1 - orientation * (rad / 2);
+                    const lx = curr.x + Math.cos(bisector) * 38;
+                    const ly = curr.y + Math.sin(bisector) * 38;
+
+                    const labelStr = `${Math.round(anglesDeg[i])}°`;
+                    const tw = ctx.measureText(labelStr).width + 8;
+                    ctx.fillStyle = isReflex ? 'rgba(255, 234, 230, 0.96)' : 'rgba(255, 255, 255, 0.93)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) {
+                        ctx.roundRect(lx - tw / 2, ly - 9, tw, 18, 5);
+                    } else {
+                        ctx.rect(lx - tw / 2, ly - 9, tw, 18);
+                    }
+                    ctx.fill();
+
+                    ctx.fillStyle = isReflex ? '#d63031' : '#6c5ce7';
+                    ctx.fillText(labelStr, lx, ly);
+                }
+            }
+
+            // 4. Longitud de cada costat
+            if (state.showSides) {
+                ctx.font = '700 11.5px "Inter", "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                for (let i = 0; i < n; i++) {
+                    const a = vs[i];
+                    const b = vs[(i + 1) % n];
+                    const mx = (a.x + b.x) / 2;
+                    const my = (a.y + b.y) / 2;
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const len = Math.hypot(dx, dy);
+                    if (len < 24) continue;
+
+                    const nx = (orientation * dy) / len;
+                    const ny = (-orientation * dx) / len;
+                    const lx = mx + nx * 16;
+                    const ly = my + ny * 16;
+
+                    const txt = (len / UNIT_PX).toFixed(1) + ' u';
+                    const tw = ctx.measureText(txt).width + 8;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.beginPath();
+                    if (ctx.roundRect) {
+                        ctx.roundRect(lx - tw / 2, ly - 8.5, tw, 17, 5);
+                    } else {
+                        ctx.rect(lx - tw / 2, ly - 8.5, tw, 17);
+                    }
+                    ctx.fill();
+
+                    ctx.fillStyle = '#2d3436';
+                    ctx.fillText(txt, lx, ly);
+                }
+            }
+
+            // 5. Vèrtexs arrossegables
+            for (let i = 0; i < n; i++) {
+                const v = vs[i];
+                const isActive = i === state.isDraggingVertex || i === state.hoveredVertex;
+
+                if (isActive) {
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 15, 0, Math.PI * 2);
+                    ctx.fillStyle = i === state.isDraggingVertex ? 'rgba(231, 60, 126, 0.22)' : 'rgba(108, 92, 231, 0.18)';
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                ctx.arc(v.x, v.y, isActive ? 9.5 : 8, 0, Math.PI * 2);
+                ctx.fillStyle = i === state.isDraggingVertex ? '#ff7675' : (i === state.hoveredVertex ? '#6c5ce7' : '#74b9ff');
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
             }
         }
 
-        function updateFromSliders() {
-            state.height = parseFloat(heightInput.value);
-            generateRegularVertices();
-            updateUI();
-            
-            if (state.mode === '2d') {
-                draw2D();
-                calcStats2D();
-            } else {
-                draw3D();
+        /** ESDEVENIMENTS 2D **/
+        function get2DPos(evt) {
+            const rect = canvas2D.getBoundingClientRect();
+            return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+        }
+
+        canvas2D.addEventListener('pointerdown', (e) => {
+            if (state.mode !== '2d') return;
+            const pos = get2DPos(e);
+            state.isDraggingVertex = -1;
+            for (let i = 0; i < state.vertices2D.length; i++) {
+                const v = state.vertices2D[i];
+                if (Math.hypot(pos.x - v.x, pos.y - v.y) < 24) {
+                    state.isDraggingVertex = i;
+                    canvas2D.setPointerCapture(e.pointerId);
+                    canvas2D.style.cursor = 'grabbing';
+                    draw2D();
+                    break;
+                }
             }
+        });
+
+        canvas2D.addEventListener('pointermove', (e) => {
+            if (state.mode !== '2d') return;
+            const pos = get2DPos(e);
+            if (state.isDraggingVertex !== -1) {
+                const margin = 20;
+                let x = Math.max(margin, Math.min(logicalW - margin, pos.x));
+                let y = Math.max(margin, Math.min(logicalH - margin, pos.y));
+                if (state.snapGrid) {
+                    const snapped = snapPointToGrid(x, y);
+                    x = Math.max(margin, Math.min(logicalW - margin, snapped.x));
+                    y = Math.max(margin, Math.min(logicalH - margin, snapped.y));
+                }
+                state.vertices2D[state.isDraggingVertex] = { x, y };
+                state.isDeformed = true;
+                document.getElementById('btnResetPoly').classList.remove('hidden');
+                updateUI();
+                draw2D();
+            } else {
+                let found = -1;
+                for (let i = 0; i < state.vertices2D.length; i++) {
+                    if (Math.hypot(pos.x - state.vertices2D[i].x, pos.y - state.vertices2D[i].y) < 20) {
+                        found = i;
+                        break;
+                    }
+                }
+                if (found !== state.hoveredVertex) {
+                    state.hoveredVertex = found;
+                    canvas2D.style.cursor = found !== -1 ? 'grab' : 'default';
+                    draw2D();
+                }
+            }
+        });
+
+        function end2DDrag() {
+            if (state.isDraggingVertex !== -1) {
+                state.isDraggingVertex = -1;
+                canvas2D.style.cursor = state.hoveredVertex !== -1 ? 'grab' : 'default';
+                draw2D();
+            }
+        }
+        canvas2D.addEventListener('pointerup', end2DDrag);
+        canvas2D.addEventListener('pointercancel', end2DDrag);
+
+        function toggle2DOption(key) {
+            state[key] = !state[key];
+            const map = {
+                showAngles: 'chipAngles',
+                showSides: 'chipSides',
+                showDiagonals: 'chipDiagonals',
+                snapGrid: 'chipSnap'
+            };
+            document.getElementById(map[key]).classList.toggle('active', state[key]);
+            const diagRow = document.getElementById('diagCountRow');
+            diagRow.classList.toggle('hidden', !state.showDiagonals);
+            diagRow.classList.toggle('flex', state.showDiagonals);
+
+            if (key === 'snapGrid' && state.snapGrid) {
+                state.vertices2D = state.vertices2D.map(v => snapPointToGrid(v.x, v.y));
+                state.isDeformed = true;
+                document.getElementById('btnResetPoly').classList.remove('hidden');
+            }
+            draw2D();
+        }
+
+        /** ==================== MOTOR 3D I DESPLEGAMENT ==================== **/
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xffffff);
+
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 150);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container3D.appendChild(renderer.domElement);
+
+        // Il·luminació vibrant original (cian + rosa neó)
+        scene.add(new THREE.AmbientLight(0xffffff, 0.48));
+
+        const blueLight = new THREE.DirectionalLight(0x00f2fe, 0.88);
+        blueLight.position.set(-6, 7, 6);
+        scene.add(blueLight);
+
+        const pinkLight = new THREE.DirectionalLight(0xff0080, 0.84);
+        pinkLight.position.set(6, 5, 5);
+        scene.add(pinkLight);
+
+        const topFillLight = new THREE.DirectionalLight(0x667eea, 0.36);
+        topFillLight.position.set(0, -8, -4);
+        scene.add(topFillLight);
+
+        const matSolid = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            roughness: 0.22,
+            metalness: 0.08,
+            clearcoat: 0.55,
+            clearcoatRoughness: 0.12,
+            transparent: false,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1
+        });
+
+        const matGlass = new THREE.MeshPhysicalMaterial({
+            color: 0xf4f8ff,
+            roughness: 0.12,
+            metalness: 0.05,
+            clearcoat: 0.9,
+            transparent: true,
+            opacity: 0.54,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1
+        });
+
+        const matEdge = new THREE.LineBasicMaterial({ color: 0x2d3436 });
+
+        const polyRoot = new THREE.Group();
+        scene.add(polyRoot);
+        let unfoldHinges = [];
+
+        // Controls orbitals manuals (ratolí + tàctil + zoom)
+        const camCtrl = {
+            theta: 0.55,
+            phi: 1.05,
+            distance: 14.5,
+            targetTheta: 0.55,
+            targetPhi: 1.05,
+            targetDistance: 14.5,
+            isDragging: false,
+            lastX: 0,
+            lastY: 0,
+            pinchDist: 0
+        };
+
+        function updateCameraPosition() {
+            camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * 0.16;
+            camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * 0.16;
+            camCtrl.distance += (camCtrl.targetDistance - camCtrl.distance) * 0.16;
+
+            const sinPhi = Math.sin(camCtrl.phi);
+            camera.position.set(
+                camCtrl.distance * sinPhi * Math.sin(camCtrl.theta),
+                camCtrl.distance * Math.cos(camCtrl.phi),
+                camCtrl.distance * sinPhi * Math.cos(camCtrl.theta)
+            );
+            camera.lookAt(0, 0, 0);
+        }
+
+        container3D.addEventListener('mousedown', (e) => {
+            camCtrl.isDragging = true;
+            camCtrl.lastX = e.clientX;
+            camCtrl.lastY = e.clientY;
+            container3D.classList.remove('cursor-grab');
+            container3D.classList.add('cursor-grabbing');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!camCtrl.isDragging || state.mode !== '3d') return;
+            const dx = e.clientX - camCtrl.lastX;
+            const dy = e.clientY - camCtrl.lastY;
+            camCtrl.lastX = e.clientX;
+            camCtrl.lastY = e.clientY;
+            camCtrl.targetTheta -= dx * 0.008;
+            camCtrl.targetPhi = Math.max(0.12, Math.min(Math.PI - 0.12, camCtrl.targetPhi - dy * 0.008));
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (camCtrl.isDragging) {
+                camCtrl.isDragging = false;
+                container3D.classList.remove('cursor-grabbing');
+                container3D.classList.add('cursor-grab');
+            }
+        });
+
+        container3D.addEventListener('wheel', (e) => {
+            if (state.mode !== '3d') return;
+            e.preventDefault();
+            camCtrl.targetDistance = Math.max(5.5, Math.min(32, camCtrl.targetDistance + e.deltaY * 0.01));
+        }, { passive: false });
+
+        container3D.addEventListener('touchstart', (e) => {
+            if (state.mode !== '3d') return;
+            if (e.touches.length === 1) {
+                camCtrl.isDragging = true;
+                camCtrl.lastX = e.touches[0].clientX;
+                camCtrl.lastY = e.touches[0].clientY;
+            } else if (e.touches.length === 2) {
+                camCtrl.isDragging = false;
+                camCtrl.pinchDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+            }
+        }, { passive: false });
+
+        container3D.addEventListener('touchmove', (e) => {
+            if (state.mode !== '3d') return;
+            e.preventDefault();
+            if (e.touches.length === 1 && camCtrl.isDragging) {
+                const dx = e.touches[0].clientX - camCtrl.lastX;
+                const dy = e.touches[0].clientY - camCtrl.lastY;
+                camCtrl.lastX = e.touches[0].clientX;
+                camCtrl.lastY = e.touches[0].clientY;
+                camCtrl.targetTheta -= dx * 0.009;
+                camCtrl.targetPhi = Math.max(0.12, Math.min(Math.PI - 0.12, camCtrl.targetPhi - dy * 0.009));
+            } else if (e.touches.length === 2) {
+                const dist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                if (camCtrl.pinchDist > 0) {
+                    const delta = camCtrl.pinchDist - dist;
+                    camCtrl.targetDistance = Math.max(5.5, Math.min(32, camCtrl.targetDistance + delta * 0.04));
+                }
+                camCtrl.pinchDist = dist;
+            }
+        }, { passive: false });
+
+        container3D.addEventListener('touchend', () => {
+            camCtrl.isDragging = false;
+            camCtrl.pinchDist = 0;
+        });
+
+        function getActiveMaterial() {
+            return state.style3D === 'glass' ? matGlass : matSolid;
+        }
+
+        function createPolygonMesh(pts3D, outwardNormal) {
+            const origin = pts3D[0];
+            const u = new THREE.Vector3().subVectors(pts3D[1], origin).normalize();
+            const v = new THREE.Vector3().crossVectors(outwardNormal, u).normalize();
+
+            const pts2D = pts3D.map(p => {
+                const rel = new THREE.Vector3().subVectors(p, origin);
+                return new THREE.Vector2(rel.dot(u), rel.dot(v));
+            });
+
+            let area2 = 0;
+            for (let i = 0; i < pts2D.length; i++) {
+                const j = (i + 1) % pts2D.length;
+                area2 += pts2D[i].x * pts2D[j].y - pts2D[j].x * pts2D[i].y;
+            }
+            const ordered2D = area2 >= 0 ? pts2D : [...pts2D].reverse();
+            const indexMap = area2 >= 0
+                ? pts3D.map((_, idx) => idx)
+                : pts3D.map((_, idx) => pts3D.length - 1 - idx);
+
+            const tris = THREE.ShapeUtils.triangulateShape(ordered2D, []);
+            const positions = [];
+            const normals = [];
+
+            for (const [ia, ib, ic] of tris) {
+                const pa = pts3D[indexMap[ia]];
+                const pb = pts3D[indexMap[ib]];
+                const pc = pts3D[indexMap[ic]];
+
+                const triNorm = new THREE.Vector3()
+                    .subVectors(pb, pa)
+                    .cross(new THREE.Vector3().subVectors(pc, pa));
+
+                const orderedTri = triNorm.dot(outwardNormal) >= 0 ? [pa, pb, pc] : [pa, pc, pb];
+                for (const vert of orderedTri) {
+                    positions.push(vert.x, vert.y, vert.z);
+                    normals.push(outwardNormal.x, outwardNormal.y, outwardNormal.z);
+                }
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+
+            const group = new THREE.Group();
+            const mesh = new THREE.Mesh(geo, getActiveMaterial());
+            mesh.visible = state.style3D !== 'wire';
+            mesh.userData.isFaceMesh = true;
+            group.add(mesh);
+
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([...pts3D, pts3D[0]]);
+            const border = new THREE.Line(lineGeo, matEdge);
+            group.add(border);
+
+            return group;
+        }
+
+        function buildUnfoldableNet(faces, rootFaceIndex = 0) {
+            while (polyRoot.children.length > 0) {
+                polyRoot.remove(polyRoot.children[0]);
+            }
+            unfoldHinges = [];
+
+            const nFaces = faces.length;
+            const visited = new Array(nFaces).fill(false);
+            const adj = Array.from({ length: nFaces }, () => []);
+            const keyOf = (v) => `${Math.round(v.x * 1000)},${Math.round(v.y * 1000)},${Math.round(v.z * 1000)}`;
+
+            for (let i = 0; i < nFaces; i++) {
+                const vi = faces[i].vertices;
+                for (let ei = 0; ei < vi.length; ei++) {
+                    const a1 = vi[ei], a2 = vi[(ei + 1) % vi.length];
+                    const ka1 = keyOf(a1), ka2 = keyOf(a2);
+
+                    for (let j = i + 1; j < nFaces; j++) {
+                        const vj = faces[j].vertices;
+                        for (let ej = 0; ej < vj.length; ej++) {
+                            const b1 = vj[ej], b2 = vj[(ej + 1) % vj.length];
+                            const kb1 = keyOf(b1), kb2 = keyOf(b2);
+                            if ((ka1 === kb1 && ka2 === kb2) || (ka1 === kb2 && ka2 === kb1)) {
+                                adj[i].push({ to: j, p1: a1.clone(), p2: a2.clone() });
+                                adj[j].push({ to: i, p1: a1.clone(), p2: a2.clone() });
+                            }
+                        }
+                    }
+                }
+            }
+
+            const queue = [rootFaceIndex];
+            visited[rootFaceIndex] = true;
+
+            const rootGroup = new THREE.Group();
+            polyRoot.add(rootGroup);
+            rootGroup.add(createPolygonMesh(faces[rootFaceIndex].vertices, faces[rootFaceIndex].normal));
+
+            const nodeGroups = new Array(nFaces);
+            nodeGroups[rootFaceIndex] = rootGroup;
+
+            while (queue.length > 0) {
+                const currIdx = queue.shift();
+                const parentFace = faces[currIdx];
+                const parentGroup = nodeGroups[currIdx];
+
+                const parentCentroid = new THREE.Vector3();
+                parentFace.vertices.forEach(v => parentCentroid.add(v));
+                parentCentroid.divideScalar(parentFace.vertices.length);
+
+                for (const edge of adj[currIdx]) {
+                    const childIdx = edge.to;
+                    if (visited[childIdx]) continue;
+                    visited[childIdx] = true;
+                    queue.push(childIdx);
+
+                    const childFace = faces[childIdx];
+                    const mid = new THREE.Vector3().addVectors(edge.p1, edge.p2).multiplyScalar(0.5);
+
+                    const axis = new THREE.Vector3().subVectors(edge.p2, edge.p1).normalize();
+                    const outDir = new THREE.Vector3().subVectors(mid, parentCentroid);
+                    const u1 = new THREE.Vector3().crossVectors(parentFace.normal, axis);
+                    if (u1.dot(outDir) < 0) {
+                        axis.negate();
+                        u1.negate();
+                    }
+                    u1.normalize();
+                    const u2 = parentFace.normal.clone().normalize();
+
+                    const x = childFace.normal.dot(u1);
+                    const y = childFace.normal.dot(u2);
+                    const alpha0 = Math.atan2(y, x);
+                    const maxAngle = (Math.PI / 2) - alpha0;
+
+                    const hinge = new THREE.Group();
+                    hinge.position.copy(mid);
+                    parentGroup.add(hinge);
+
+                    const localHolder = new THREE.Group();
+                    localHolder.position.copy(mid).negate();
+                    hinge.add(localHolder);
+
+                    localHolder.add(createPolygonMesh(childFace.vertices, childFace.normal));
+
+                    nodeGroups[childIdx] = localHolder;
+                    unfoldHinges.push({ group: hinge, axis, maxAngle });
+                }
+            }
+
+            applyUnfoldProgress();
+        }
+
+        function applyUnfoldProgress() {
+            const t = state.unfold;
+            for (const h of unfoldHinges) {
+                h.group.quaternion.setFromAxisAngle(h.axis, h.maxAngle * t);
+            }
+            polyRoot.position.y = t * 1.1;
+        }
+
+        function extractPlatonicFaces(threeGeo) {
+            const nonIndexed = threeGeo.index ? threeGeo.toNonIndexed() : threeGeo;
+            const pos = nonIndexed.attributes.position;
+            const triCount = pos.count / 3;
+
+            const triangles = [];
+            for (let i = 0; i < triCount; i++) {
+                const a = new THREE.Vector3().fromBufferAttribute(pos, i * 3);
+                const b = new THREE.Vector3().fromBufferAttribute(pos, i * 3 + 1);
+                const c = new THREE.Vector3().fromBufferAttribute(pos, i * 3 + 2);
+                const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
+                triangles.push({ verts: [a, b, c], normal: n });
+            }
+
+            const used = new Array(triCount).fill(false);
+            const rawFaces = [];
+            const keyOf = (v) => `${Math.round(v.x * 1000)},${Math.round(v.y * 1000)},${Math.round(v.z * 1000)}`;
+
+            for (let i = 0; i < triCount; i++) {
+                if (used[i]) continue;
+                used[i] = true;
+                const groupTris = [triangles[i]];
+                const n0 = triangles[i].normal;
+                const d0 = n0.dot(triangles[i].verts[0]);
+
+                for (let j = i + 1; j < triCount; j++) {
+                    if (used[j]) continue;
+                    if (n0.dot(triangles[j].normal) > 0.999 && Math.abs(n0.dot(triangles[j].verts[0]) - d0) < 0.005) {
+                        used[j] = true;
+                        groupTris.push(triangles[j]);
+                    }
+                }
+
+                const edgeMap = new Map();
+                for (const tri of groupTris) {
+                    for (let k = 0; k < 3; k++) {
+                        const p1 = tri.verts[k];
+                        const p2 = tri.verts[(k + 1) % 3];
+                        const k1 = keyOf(p1), k2 = keyOf(p2);
+                        const undir = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+                        if (edgeMap.has(undir)) {
+                            edgeMap.delete(undir);
+                        } else {
+                            edgeMap.set(undir, { p1, p2, k1, k2 });
+                        }
+                    }
+                }
+
+                const boundaryEdges = Array.from(edgeMap.values());
+                const orderedVerts = [boundaryEdges[0].p1];
+                let currKey = boundaryEdges[0].k2;
+                const usedEdge = new Array(boundaryEdges.length).fill(false);
+                usedEdge[0] = true;
+
+                while (orderedVerts.length < boundaryEdges.length) {
+                    for (let e = 0; e < boundaryEdges.length; e++) {
+                        if (usedEdge[e]) continue;
+                        if (boundaryEdges[e].k1 === currKey) {
+                            orderedVerts.push(boundaryEdges[e].p1);
+                            currKey = boundaryEdges[e].k2;
+                            usedEdge[e] = true;
+                            break;
+                        } else if (boundaryEdges[e].k2 === currKey) {
+                            orderedVerts.push(boundaryEdges[e].p2);
+                            currKey = boundaryEdges[e].k1;
+                            usedEdge[e] = true;
+                            break;
+                        }
+                    }
+                }
+
+                rawFaces.push({ vertices: orderedVerts, normal: n0 });
+            }
+
+            let bottomIdx = 0;
+            let minNy = Infinity;
+            rawFaces.forEach((f, idx) => {
+                if (f.normal.y < minNy) {
+                    minNy = f.normal.y;
+                    bottomIdx = idx;
+                }
+            });
+
+            const alignQuat = new THREE.Quaternion().setFromUnitVectors(
+                rawFaces[bottomIdx].normal,
+                new THREE.Vector3(0, -1, 0)
+            );
+
+            for (const f of rawFaces) {
+                f.normal.applyQuaternion(alignQuat).normalize();
+                f.vertices = f.vertices.map(v => v.clone().applyQuaternion(alignQuat));
+            }
+
+            return { faces: rawFaces, rootIdx: bottomIdx };
+        }
+
+        function get2DBasePointsInUnits() {
+            const canUseCustom = state.useCustomBase && state.isDeformed && !state.isSelfIntersecting && state.vertices2D.length >= 3;
+            if (canUseCustom) {
+                let cx = 0, cy = 0;
+                state.vertices2D.forEach(v => { cx += v.x; cy += v.y; });
+                cx /= state.vertices2D.length;
+                cy /= state.vertices2D.length;
+
+                const pts = state.vertices2D.map(v => ({
+                    x: (v.x - cx) / UNIT_PX,
+                    z: (v.y - cy) / UNIT_PX
+                }));
+
+                // Ordre horari vist des de +Y (area > 0 en (x, z))
+                let area = 0;
+                for (let i = 0; i < pts.length; i++) {
+                    const j = (i + 1) % pts.length;
+                    area += pts[i].x * pts[j].z - pts[j].x * pts[i].z;
+                }
+                return area < 0 ? pts.reverse() : pts;
+            }
+
+            const n = state.sides;
+            const r = state.radius;
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const ang = -Math.PI / 2 + (i * Math.PI * 2) / n;
+                pts.push({
+                    x: r * Math.cos(ang),
+                    z: r * Math.sin(ang)
+                });
+            }
+            return pts;
+        }
+
+        function computePolyhedronMetrics(faces) {
+            const keyOf = (v) => `${Math.round(v.x * 1000)},${Math.round(v.y * 1000)},${Math.round(v.z * 1000)}`;
+            const vertSet = new Set();
+            const edgeSet = new Set();
+            let totalArea = 0;
+            let signedVol6 = 0;
+
+            for (const f of faces) {
+                const vs = f.vertices;
+                for (let i = 0; i < vs.length; i++) {
+                    const p1 = vs[i];
+                    const p2 = vs[(i + 1) % vs.length];
+                    const k1 = keyOf(p1), k2 = keyOf(p2);
+                    vertSet.add(k1);
+                    edgeSet.add(k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`);
+                }
+
+                const origin = vs[0];
+                const u = new THREE.Vector3().subVectors(vs[1], origin).normalize();
+                const v = new THREE.Vector3().crossVectors(f.normal, u).normalize();
+                const pts2D = vs.map(p => {
+                    const rel = new THREE.Vector3().subVectors(p, origin);
+                    return new THREE.Vector2(rel.dot(u), rel.dot(v));
+                });
+                let area2 = 0;
+                for (let i = 0; i < pts2D.length; i++) {
+                    const j = (i + 1) % pts2D.length;
+                    area2 += pts2D[i].x * pts2D[j].y - pts2D[j].x * pts2D[i].y;
+                }
+                const ordered2D = area2 >= 0 ? pts2D : [...pts2D].reverse();
+                const idxMap = area2 >= 0 ? vs.map((_, k) => k) : vs.map((_, k) => vs.length - 1 - k);
+                const tris = THREE.ShapeUtils.triangulateShape(ordered2D, []);
+
+                for (const [ia, ib, ic] of tris) {
+                    const pa = vs[idxMap[ia]];
+                    const pb = vs[idxMap[ib]];
+                    const pc = vs[idxMap[ic]];
+                    const cross = new THREE.Vector3().subVectors(pb, pa).cross(new THREE.Vector3().subVectors(pc, pa));
+                    totalArea += 0.5 * cross.length();
+                    const ordered = cross.dot(f.normal) >= 0 ? [pa, pb, pc] : [pa, pc, pb];
+                    signedVol6 += ordered[0].dot(new THREE.Vector3().crossVectors(ordered[1], ordered[2]));
+                }
+            }
+
+            return {
+                F: faces.length,
+                V: vertSet.size,
+                E: edgeSet.size,
+                area: totalArea,
+                volume: Math.abs(signedVol6) / 6
+            };
+        }
+
+        function build3DPolyhedron() {
+            const n = state.sides;
+            const r = state.radius;
+            const h = state.height;
+            let faces = [];
+            let rootIdx = 0;
+            let name3D = '';
+            let formulaStr = '';
+
+            const usingCustom = state.useCustomBase && state.isDeformed && !state.isSelfIntersecting && state.type3D !== 'platonic';
+
+            if (state.type3D === 'prism') {
+                const base = get2DBasePointsInUnits();
+                const yBot = -h / 2;
+                const yTop = h / 2;
+
+                const botVerts = base.map(p => new THREE.Vector3(p.x, yBot, p.z));
+                const topVerts = base.map(p => new THREE.Vector3(p.x, yTop, p.z));
+
+                faces.push({ vertices: botVerts, normal: new THREE.Vector3(0, -1, 0) });
+                faces.push({ vertices: topVerts, normal: new THREE.Vector3(0, 1, 0) });
+
+                for (let i = 0; i < base.length; i++) {
+                    const j = (i + 1) % base.length;
+                    const p0 = botVerts[i], p1 = botVerts[j], p2 = topVerts[j], p3 = topVerts[i];
+                    // Normal exterior correcta: (p3 - p0) x (p1 - p0) apunta cap a fora
+                    const sideNorm = new THREE.Vector3()
+                        .subVectors(p3, p0)
+                        .cross(new THREE.Vector3().subVectors(p1, p0))
+                        .normalize();
+                    faces.push({ vertices: [p0, p1, p2, p3], normal: sideNorm });
+                }
+
+                rootIdx = 0;
+                if (usingCustom) {
+                    name3D = `Prisma ${getPolyName(base.length)} (2D)`;
+                } else {
+                    name3D = n === 4 && Math.abs(h - r * Math.SQRT2) < 0.35
+                        ? 'Cub'
+                        : `Prisma ${getPolyName(n)}`;
+                }
+                formulaStr = `V = A_base · h\nA_total = 2·A_base + A_lateral`;
+
+            } else if (state.type3D === 'pyramid') {
+                const base = get2DBasePointsInUnits();
+                const yBot = -h / 2;
+                const apex = new THREE.Vector3(0, h / 2, 0);
+
+                const botVerts = base.map(p => new THREE.Vector3(p.x, yBot, p.z));
+                faces.push({ vertices: botVerts, normal: new THREE.Vector3(0, -1, 0) });
+
+                for (let i = 0; i < base.length; i++) {
+                    const j = (i + 1) % base.length;
+                    const p0 = botVerts[i], p1 = botVerts[j];
+                    // Normal exterior correcta: (apex - p0) x (p1 - p0) apunta cap a fora
+                    const sideNorm = new THREE.Vector3()
+                        .subVectors(apex, p0)
+                        .cross(new THREE.Vector3().subVectors(p1, p0))
+                        .normalize();
+                    faces.push({ vertices: [p0, p1, apex.clone()], normal: sideNorm });
+                }
+
+                rootIdx = 0;
+                if (usingCustom) {
+                    name3D = `Piràmide ${getPolyName(base.length)} (2D)`;
+                } else {
+                    name3D = n === 3 ? 'Tetraedre' : `Piràmide ${getPolyName(n)}`;
+                }
+                formulaStr = `V = ⅓ · A_base · h\nA_total = A_base + A_lateral`;
+
+            } else if (state.type3D === 'platonic') {
+                let rawGeo;
+                switch (state.platonicShape) {
+                    case 'tetrahedron':
+                        rawGeo = new THREE.TetrahedronGeometry(r);
+                        name3D = 'Tetraedre regular';
+                        formulaStr = 'a = 2√6/3 · R · V = a³ / (6√2)';
+                        break;
+                    case 'cube':
+                        rawGeo = new THREE.BoxGeometry(r * 1.45, r * 1.45, r * 1.45);
+                        name3D = 'Cub (Hexaedre)';
+                        formulaStr = 'A_total = 6 · a² · V = a³';
+                        break;
+                    case 'octahedron':
+                        rawGeo = new THREE.OctahedronGeometry(r);
+                        name3D = 'Octaedre regular';
+                        formulaStr = 'A_total = 2√3 · a² · V = (√2/3) · a³';
+                        break;
+                    case 'dodecahedron':
+                        rawGeo = new THREE.DodecahedronGeometry(r);
+                        name3D = 'Dodecaedre regular';
+                        formulaStr = '12 cares pentagonals · V = ¼(15+7√5)a³';
+                        break;
+                    case 'icosahedron':
+                        rawGeo = new THREE.IcosahedronGeometry(r);
+                        name3D = 'Icosaedre regular';
+                        formulaStr = '20 cares triangulars · V = ⁵⁄₁₂(3+√5)a³';
+                        break;
+                }
+                const extracted = extractPlatonicFaces(rawGeo);
+                faces = extracted.faces;
+                rootIdx = extracted.rootIdx;
+                rawGeo.dispose();
+            }
+
+            buildUnfoldableNet(faces, rootIdx);
+
+            const m = computePolyhedronMetrics(faces);
+            texts.name3D.textContent = name3D;
+            texts.area3D.textContent = m.area.toFixed(2) + ' u²';
+            texts.vol3D.textContent = m.volume.toFixed(2) + ' u³';
+            texts.faces.textContent = m.F;
+            texts.vertices.textContent = m.V;
+            texts.edges.textContent = m.E;
+            const eulerRes = m.F + m.V - m.E;
+            texts.euler.textContent = `Euler: ${m.F} + ${m.V} − ${m.E} = ${eulerRes} ✅`;
+            texts.formula3D.innerHTML = `${formulaStr}<br>A = ${m.area.toFixed(2)} u² · V = ${m.volume.toFixed(2)} u³`;
+        }
+
+        /** ==================== CONTROLS I UI ==================== **/
+        function getPolyName(n) {
+            const names = {
+                3: 'Triangle', 4: 'Quadrat', 5: 'Pentàgon', 6: 'Hexàgon',
+                7: 'Heptàgon', 8: 'Octàgon', 9: 'Enneàgon', 10: 'Decàgon',
+                11: 'Hendecàgon', 12: 'Dodecàgon', 13: 'Tridecàgon',
+                14: 'Tetradecàgon', 15: 'Pentadecàgon'
+            };
+            return names[n] || 'Polígon regular';
         }
 
         function updateUI() {
             texts.sides.textContent = state.sides;
-            texts.name.textContent = getPolyName(state.sides);
+            texts.radius.textContent = state.radius.toFixed(1) + ' u';
+            texts.height.textContent = state.height.toFixed(1) + ' u';
+            texts.unfold.textContent = Math.round(state.unfold * 100) + '%';
+
+            updateSliderFill(sidesInput);
+            updateSliderFill(radiusInput);
+            updateSliderFill(heightInput);
+            updateSliderFill(unfoldInput);
+
+            const baseLabel = getPolyName(state.sides);
+            texts.name.textContent = state.isDeformed ? `${baseLabel} (Deformat)` : baseLabel;
+            texts.name.style.webkitTextFillColor = state.isDeformed ? '#e17055' : '#2d3436';
+            texts.name.style.color = state.isDeformed ? '#e17055' : '#2d3436';
         }
 
-        /** 2D - ARA AMB GRADIANT I ESTIL NEÓ **/
-        function draw2D() {
-            const w = canvas2D.width;
-            const h = canvas2D.height;
-            const cx = w/2, cy = h/2;
+        function onSliderChange() {
+            state.height = parseFloat(heightInput.value);
+            state.unfold = parseInt(unfoldInput.value, 10) / 100;
+            generateRegularVertices();
+            updateUI();
 
-            ctx.clearRect(0,0,w,h);
-            
-            // Graella subtil
-            ctx.strokeStyle = '#f5f6fa'; ctx.lineWidth=1;
-            for(let i=0;i<w;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke();}
-            for(let i=0;i<h;i+=50){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke();}
-
-            if(state.vertices2D.length < 3) return;
-
-            // Omplir amb Gradiant Vibrant
-            // Creem un gradiant que cobreixi l'àrea
-            const gradient = ctx.createLinearGradient(0, 0, w, h);
-            gradient.addColorStop(0, "rgba(79, 172, 254, 0.4)"); // Cyan light
-            gradient.addColorStop(1, "rgba(0, 242, 254, 0.1)"); // Cyan dark
-
-            ctx.beginPath();
-            ctx.moveTo(state.vertices2D[0].x, state.vertices2D[0].y);
-            for(let i=1; i<state.vertices2D.length; i++){
-                ctx.lineTo(state.vertices2D[i].x, state.vertices2D[i].y);
-            }
-            ctx.closePath();
-            
-            // Omplert i Ombra
-            ctx.fillStyle = gradient;
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = "rgba(79, 172, 254, 0.5)";
-            ctx.fill();
-            
-            // Contorn
-            ctx.shadowBlur = 0;
-            ctx.lineWidth = 4; 
-            ctx.strokeStyle = '#0984e3'; 
-            ctx.stroke();
-
-            // Punts de Control (Vèrtexs)
-            for(let i=0; i<state.vertices2D.length; i++){
-                const v = state.vertices2D[i];
-                ctx.beginPath(); 
-                ctx.arc(v.x, v.y, 8, 0, Math.PI*2); 
-                
-                ctx.fillStyle = (i === state.isDraggingVertex) ? '#ff7675' : '#74b9ff'; 
-                ctx.fill();
-                ctx.strokeStyle = 'white'; ctx.lineWidth = 3; ctx.stroke();
-            }
-        }
-
-        function calcStats2D() {
-            let area = 0;
-            let perim = 0;
-            const vs = state.vertices2D;
-            const n = vs.length;
-
-            for(let i=0; i<n; i++) {
-                const j = (i + 1) % n;
-                const dx = vs[j].x - vs[i].x;
-                const dy = vs[j].y - vs[i].y;
-                perim += Math.sqrt(dx*dx + dy*dy);
-                area += (vs[i].x * vs[j].y) - (vs[j].x * vs[i].y);
-            }
-            area = Math.abs(area) / 2;
-            const factor = 45; 
-            texts.perim.textContent = (perim / factor).toFixed(2) + " u";
-            texts.area.textContent = (area / (factor * factor)).toFixed(2) + " u²";
-        }
-
-        /** EVENTS 2D **/
-        function getMousePos(evt) {
-            const rect = canvas2D.getBoundingClientRect();
-            const scaleX = canvas2D.width / rect.width;
-            const scaleY = canvas2D.height / rect.height;
-            return { x: (evt.clientX - rect.left) * scaleX, y: (evt.clientY - rect.top) * scaleY };
-        }
-
-        function onMouseDown(e) {
-            const pos = getMousePos(e);
-            state.isDraggingVertex = -1;
-            for(let i=0; i<state.vertices2D.length; i++){
-                const v = state.vertices2D[i];
-                const dist = Math.sqrt((pos.x-v.x)**2 + (pos.y-v.y)**2);
-                if(dist < 20) { state.isDraggingVertex = i; draw2D(); break; }
-            }
-        }
-        function onMouseMove(e) {
-            if(state.isDraggingVertex !== -1) {
-                const pos = getMousePos(e);
-                const margin = 20;
-                let x = Math.max(margin, Math.min(canvas2D.width - margin, pos.x));
-                let y = Math.max(margin, Math.min(canvas2D.height - margin, pos.y));
-                state.vertices2D[state.isDraggingVertex] = {x, y};
+            if (state.mode === '2d') {
                 draw2D();
-                calcStats2D();
-                texts.name.textContent = getPolyName(state.sides) + " (Deformat)";
-                texts.name.style.color = "#e17055";
+            } else {
+                build3DPolyhedron();
             }
         }
-        function onMouseUp(e) { state.isDraggingVertex = -1; draw2D(); }
-        function onTouchStart(e) { if(e.touches.length===1){const t=e.touches[0];canvas2D.dispatchEvent(new MouseEvent("mousedown",{clientX:t.clientX,clientY:t.clientY}));}}
-        function onTouchMove(e) { if(e.touches.length===1){e.preventDefault();const t=e.touches[0];canvas2D.dispatchEvent(new MouseEvent("mousemove",{clientX:t.clientX,clientY:t.clientY}));}}
 
-
-        /** 3D **/
-        function draw3D() {
-            if(mesh3D) scene.remove(mesh3D);
-            if(edges3D) scene.remove(edges3D);
-
-            let geo;
-            let name3D = "";
-            let faces=0, vertices=0, edges=0;
-            const n = parseInt(sidesInput.value); 
-
-            if (state.type3D === 'prism') {
-                geo = new THREE.CylinderGeometry(state.radius, state.radius, state.height, n);
-                name3D = n === 4 ? (Math.abs(state.height - state.radius*2) < 0.5 ? "Cub" : "Prisma Quadrangular") 
-                       : n > 12 ? "Cilindre" 
-                       : `Prisma ${getPolyName(n)}`;
-                faces = n + 2; vertices = n * 2; edges = n * 3;
-            } else if (state.type3D === 'pyramid') {
-                geo = new THREE.CylinderGeometry(0, state.radius, state.height, n);
-                name3D = n === 4 ? "Piràmide Quadrangular" : n === 3 ? "Tetraedre" : n > 12 ? "Con" : `Piràmide ${getPolyName(n)}`;
-                faces = n + 1; vertices = n + 1; edges = n * 2;
-            } else if (state.type3D === 'platonic') {
-                const r = state.radius;
-                switch(state.platonicShape) {
-                    case 'tetrahedron': geo = new THREE.TetrahedronGeometry(r); name3D="Tetraedre"; faces=4; vertices=4; edges=6; break;
-                    case 'cube': geo = new THREE.BoxGeometry(r*1.5, r*1.5, r*1.5); name3D="Cub"; faces=6; vertices=8; edges=12; break;
-                    case 'octahedron': geo = new THREE.OctahedronGeometry(r); name3D="Octaedre"; faces=8; vertices=6; edges=12; break;
-                    case 'dodecahedron': geo = new THREE.DodecahedronGeometry(r); name3D="Dodecaedre"; faces=12; vertices=20; edges=30; break;
-                    case 'icosahedron': geo = new THREE.IcosahedronGeometry(r); name3D="Icosaedre"; faces=20; vertices=12; edges=30; break;
-                }
-            }
-
-            mesh3D = new THREE.Mesh(geo, matSolid);
-            const edgeGeo = new THREE.EdgesGeometry(geo);
-            edges3D = new THREE.LineSegments(edgeGeo, matLine);
-            
-            scene.add(mesh3D);
-            scene.add(edges3D);
-
-            texts.name3D.textContent = name3D;
-            texts.faces.textContent = faces;
-            texts.vertices.textContent = vertices;
-            texts.edges.textContent = edges;
-        }
-
-        function getPolyName(n) {
-            const names = { 
-                3: "Triangle", 
-                4: "Quadrat", 
-                5: "Pentàgon", 
-                6: "Hexàgon", 
-                7: "Heptàgon", 
-                8: "Octàgon", 
-                9: "Enneàgon", 
-                10: "Decàgon", 
-                11: "Hendecàgon", 
-                12: "Dodecàgon", 
-                13: "Tridecàgon", 
-                14: "Tetradecàgon", 
-                15: "Pentadecàgon",
-                20: "Icosàgon"
-            };
-            if(names[n]) return names[n];
-            if(n > 15) return "Polígon amb molts costats";
-            return "Polígon regular";
+        function onUnfoldChange() {
+            state.unfold = parseInt(unfoldInput.value, 10) / 100;
+            texts.unfold.textContent = Math.round(state.unfold * 100) + '%';
+            updateSliderFill(unfoldInput);
+            applyUnfoldProgress();
         }
 
         function setMode(m) {
             state.mode = m;
-            document.body.className = m === '2d' ? 'mode-2d' : 'mode-3d';
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
-            container.innerHTML = '';
-            if(m === '2d') { container.appendChild(canvas2D); calcStats2D(); } 
-            else { container.appendChild(renderer.domElement); onResize(); draw3D(); }
+            const is2D = m === '2d';
+
+            document.getElementById('tab2D').classList.toggle('active', is2D);
+            document.getElementById('tab3D').classList.toggle('active', !is2D);
+
+            canvas2D.classList.toggle('hidden', !is2D);
+            container3D.classList.toggle('hidden', is2D);
+
+            document.getElementById('bar3DStyle').classList.toggle('hidden', is2D);
+            document.getElementById('bar3DStyle').classList.toggle('flex', !is2D);
+            document.getElementById('bar3DCam').classList.toggle('hidden', is2D);
+            document.getElementById('bar3DCam').classList.toggle('flex', !is2D);
+            document.getElementById('btnExportSTL').classList.toggle('hidden', is2D);
+
+            document.getElementById('footer2D').classList.toggle('hidden', !is2D);
+            document.getElementById('footer3D').classList.toggle('hidden', is2D);
+            document.getElementById('footer3D').classList.toggle('flex', !is2D);
+
+            document.getElementById('tools2DGroup').classList.toggle('hidden', !is2D);
+            document.getElementById('customBaseRow').classList.toggle('hidden', is2D);
+            document.getElementById('card3DControls').classList.toggle('hidden', is2D);
+
+            document.getElementById('stats2D').classList.toggle('hidden', !is2D);
+            document.getElementById('stats3D').classList.toggle('hidden', is2D);
+
+            if (is2D) {
+                document.getElementById('sidesGroup').classList.remove('control-disabled');
+                document.getElementById('radiusGroup').classList.remove('control-disabled');
+                sidesInput.disabled = false;
+                radiusInput.disabled = false;
+                resizeCanvas2D();
+                draw2D();
+            } else {
+                onResize3D();
+                if (state.isDeformed && !state.isSelfIntersecting && state.type3D !== 'platonic') {
+                    setUseCustomBase(true, false);
+                } else {
+                    setUseCustomBase(state.useCustomBase, false);
+                }
+                update3DDisabledStates();
+                build3DPolyhedron();
+            }
+        }
+
+        function update3DDisabledStates() {
+            const isPlatonic = state.type3D === 'platonic';
+            const lockSidesAndRadius = isPlatonic || state.useCustomBase;
+
+            document.getElementById('sidesGroup').classList.toggle('control-disabled', lockSidesAndRadius);
+            sidesInput.disabled = lockSidesAndRadius;
+
+            document.getElementById('radiusGroup').classList.toggle('control-disabled', !isPlatonic && state.useCustomBase);
+            radiusInput.disabled = !isPlatonic && state.useCustomBase;
+
+            document.getElementById('heightControl').classList.toggle('control-disabled', isPlatonic);
+            heightInput.disabled = isPlatonic;
+
+            document.getElementById('customBaseRow').classList.toggle('control-disabled', isPlatonic);
         }
 
         function set3DType(type) {
             state.type3D = type;
-            document.getElementById('btnPrism').className = type === 'prism' ? 'btn-option active' : 'btn-option';
-            document.getElementById('btnPyramid').className = type === 'pyramid' ? 'btn-option active' : 'btn-option';
-            
-            if(type === 'platonic') { heightControlDiv.style.opacity = '0.3'; baseControlsDiv.style.opacity = '0.3'; } 
-            else { heightControlDiv.style.opacity = '1'; baseControlsDiv.style.opacity = '1'; document.querySelectorAll('.btn-platonic').forEach(b => b.style.background = "#dfe6e9"); }
-            updateFromSliders();
+            document.getElementById('btnPrism').classList.toggle('active', type === 'prism');
+            document.getElementById('btnPyramid').classList.toggle('active', type === 'pyramid');
+            document.querySelectorAll('.btn-platonic').forEach(b => b.classList.remove('active'));
+
+            update3DDisabledStates();
+            if (state.mode === '3d') build3DPolyhedron();
         }
 
         function setPlatonic(shape) {
-            set3DType('platonic');
             state.platonicShape = shape;
-            document.getElementById('btnPrism').className = 'btn-option';
-            document.getElementById('btnPyramid').className = 'btn-option';
-            updateFromSliders();
+            set3DType('platonic');
+            document.getElementById(`plat-${shape}`).classList.add('active');
+            if (state.mode === '3d') build3DPolyhedron();
         }
 
-        sidesInput.addEventListener('input', updateFromSliders);
-        radiusInput.addEventListener('input', updateFromSliders);
-        heightInput.addEventListener('input', updateFromSliders);
+        function setUseCustomBase(useCustom, rebuild = true) {
+            state.useCustomBase = useCustom;
+            document.getElementById('btnBaseRegular').classList.toggle('active', !useCustom);
+            document.getElementById('btnBaseCustom').classList.toggle('active', useCustom);
+            update3DDisabledStates();
+            if (rebuild && state.mode === '3d') build3DPolyhedron();
+        }
+
+        function set3DStyle(style) {
+            state.style3D = style;
+            const btns = {
+                solid: document.getElementById('styleSolid'),
+                glass: document.getElementById('styleGlass'),
+                wire: document.getElementById('styleWire')
+            };
+
+            Object.entries(btns).forEach(([key, btn]) => {
+                if (key === style) {
+                    btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    btn.style.color = '#ffffff';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = '#636e72';
+                }
+            });
+
+            const mat = getActiveMaterial();
+            polyRoot.traverse(obj => {
+                if (obj.isMesh && obj.userData.isFaceMesh) {
+                    obj.visible = style !== 'wire';
+                    obj.material = mat;
+                }
+            });
+        }
+
+        function toggleAutoSpin() {
+            state.autoSpin = !state.autoSpin;
+            const btn = document.getElementById('btnAutoSpin');
+            if (state.autoSpin) {
+                btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                btn.style.color = '#ffffff';
+            } else {
+                btn.style.background = 'transparent';
+                btn.style.color = '#636e72';
+            }
+        }
+
+        function resetCamera() {
+            camCtrl.targetTheta = 0.55;
+            camCtrl.targetPhi = 1.05;
+            camCtrl.targetDistance = 14.5;
+            polyRoot.rotation.set(0, 0, 0);
+        }
+
+        /** ==================== EXPORTACIÓ PNG I STL ==================== **/
+        function exportPNG() {
+            const link = document.createElement('a');
+            if (state.mode === '2d') {
+                link.download = `geolab_2d_${getPolyName(state.sides).toLowerCase()}.png`;
+                link.href = canvas2D.toDataURL('image/png');
+            } else {
+                renderer.render(scene, camera);
+                link.download = `geolab_3d_${state.type3D}.png`;
+                link.href = renderer.domElement.toDataURL('image/png');
+            }
+            link.click();
+        }
+
+        function exportSTL() {
+            polyRoot.updateMatrixWorld(true);
+            const triangles = [];
+            const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+            const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+
+            polyRoot.traverse(obj => {
+                if (!obj.isMesh || !obj.userData.isFaceMesh) return;
+                const geo = obj.geometry;
+                const pos = geo.attributes.position;
+                const count = pos.count / 3;
+                for (let i = 0; i < count; i++) {
+                    vA.fromBufferAttribute(pos, i * 3).applyMatrix4(obj.matrixWorld);
+                    vB.fromBufferAttribute(pos, i * 3 + 1).applyMatrix4(obj.matrixWorld);
+                    vC.fromBufferAttribute(pos, i * 3 + 2).applyMatrix4(obj.matrixWorld);
+
+                    cb.subVectors(vC, vB);
+                    ab.subVectors(vA, vB);
+                    cb.cross(ab).normalize();
+
+                    triangles.push({
+                        normal: cb.clone(),
+                        verts: [vA.clone(), vB.clone(), vC.clone()]
+                    });
+                }
+            });
+
+            const bufferLen = 84 + triangles.length * 50;
+            const buffer = new ArrayBuffer(bufferLen);
+            const view = new DataView(buffer);
+
+            const header = 'GeoLab Interactiu 3D Export';
+            for (let i = 0; i < header.length; i++) {
+                view.setUint8(i, header.charCodeAt(i));
+            }
+            view.setUint32(80, triangles.length, true);
+
+            let offset = 84;
+            for (const tri of triangles) {
+                view.setFloat32(offset, tri.normal.x, true); offset += 4;
+                view.setFloat32(offset, tri.normal.y, true); offset += 4;
+                view.setFloat32(offset, tri.normal.z, true); offset += 4;
+
+                for (const v of tri.verts) {
+                    view.setFloat32(offset, v.x, true); offset += 4;
+                    view.setFloat32(offset, v.y, true); offset += 4;
+                    view.setFloat32(offset, v.z, true); offset += 4;
+                }
+                view.setUint16(offset, 0, true); offset += 2;
+            }
+
+            const blob = new Blob([buffer], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `geolab_${state.type3D}.stl`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        /** ==================== BUCLE PRINCIPAL ==================== **/
+        function onResize3D() {
+            const w = Math.max(container.clientWidth, 1);
+            const h = Math.max(container.clientHeight, 1);
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
 
         function animate() {
             requestAnimationFrame(animate);
-            if(state.mode === '3d' && mesh3D) {
-                mesh3D.rotation.y += 0.005; mesh3D.rotation.x += 0.002;
-                if(edges3D) { edges3D.rotation.y = mesh3D.rotation.y; edges3D.rotation.x = mesh3D.rotation.x; }
+            if (state.mode === '3d') {
+                if (state.autoSpin && !camCtrl.isDragging && state.unfold < 0.05) {
+                    camCtrl.targetTheta += 0.005;
+                }
+                updateCameraPosition();
                 renderer.render(scene, camera);
             }
         }
-        
-        function onResize() {
-            if(state.mode === '3d') {
-                const w = container.clientWidth; const h = container.clientHeight;
-                renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
-            }
-        }
-        window.addEventListener('resize', onResize);
 
-        init();
+        sidesInput.addEventListener('input', () => {
+            if (state.useCustomBase) setUseCustomBase(false, false);
+            onSliderChange();
+        });
+        radiusInput.addEventListener('input', () => {
+            if (state.useCustomBase) setUseCustomBase(false, false);
+            onSliderChange();
+        });
+        heightInput.addEventListener('input', onSliderChange);
+        unfoldInput.addEventListener('input', onUnfoldChange);
 
+        window.addEventListener('resize', () => {
+            if (state.mode === '2d') resizeCanvas2D();
+            else onResize3D();
+        });
+
+        window.onload = function () {
+            resizeCanvas2D();
+            generateRegularVertices();
+            updateUI();
+            draw2D();
+            animate();
+        };
     </script>
 </body>
 </html>
