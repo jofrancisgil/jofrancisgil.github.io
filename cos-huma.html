@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Jo Recursos - Explorador del Cos Humà
+title: Jo Recursos - Explorador del Cos Humà (Animat)
 ---
 
 <style>
@@ -17,7 +17,7 @@ title: Jo Recursos - Explorador del Cos Humà
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
     }
 
     .sys-btn {
@@ -43,7 +43,7 @@ title: Jo Recursos - Explorador del Cos Humà
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        margin-bottom: 26px;
+        margin-bottom: 24px;
     }
 
     .mode-pill {
@@ -65,13 +65,13 @@ title: Jo Recursos - Explorador del Cos Humà
 
     .body-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1.08fr 1fr;
         gap: 28px;
         align-items: start;
         margin-bottom: 40px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
         .body-grid { grid-template-columns: 1fr; }
     }
 
@@ -83,9 +83,48 @@ title: Jo Recursos - Explorador del Cos Humà
         padding: 24px;
     }
 
+    .anim-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border: 3px solid #000000;
+        background: #ffe6a7;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+    }
+
+    .anim-bar .mini-pill {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 2px 2px 0px #000000;
+        padding: 5px 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .anim-bar .mini-pill.active {
+        background: #ef476f;
+        color: #ffffff;
+    }
+
+    .live-status {
+        margin-top: 12px;
+        border: 3px solid #000000;
+        background: #e9ecef;
+        padding: 8px 12px;
+        font-weight: 900;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
     .diagram-panel svg {
         width: 100%;
-        max-width: 420px;
+        max-width: 430px;
         height: auto;
         display: block;
         margin: 0 auto;
@@ -93,25 +132,23 @@ title: Jo Recursos - Explorador del Cos Humà
 
     .organ-part {
         cursor: pointer;
-        transition: filter 0.15s ease, transform 0.15s ease;
+        transition: filter 0.15s ease;
     }
 
     .organ-part:hover {
-        filter: brightness(1.12);
+        filter: brightness(1.1);
     }
 
-    .organ-part.selected path,
-    .organ-part.selected ellipse,
-    .organ-part.selected rect,
-    .organ-part.selected circle {
+    .organ-part.selected > path,
+    .organ-part.selected > ellipse,
+    .organ-part.selected > rect,
+    .organ-part.selected > circle,
+    .organ-part.selected .outline-target {
         stroke: #ef476f !important;
         stroke-width: 5 !important;
     }
 
-    .organ-tag-bg {
-        fill: #000000;
-    }
-
+    .organ-tag-bg { fill: #000000; }
     .organ-tag-text {
         fill: #ffffff;
         font-family: 'Courier New', Courier, monospace;
@@ -120,6 +157,102 @@ title: Jo Recursos - Explorador del Cos Humà
         text-anchor: middle;
         dominant-baseline: central;
         pointer-events: none;
+    }
+
+    /* =========================================
+       ANIMACIONS FISIOLÒGIQUES EN TEMPS REAL
+       ========================================= */
+    .svg-animated { --rate: 1; }
+    .svg-paused * { animation-play-state: paused !important; }
+
+    /* 1. COR BATEGANT */
+    @keyframes heartbeat {
+        0%, 100% { transform: scale(1); }
+        14% { transform: scale(1.13); }
+        28% { transform: scale(0.98); }
+        42% { transform: scale(1.08); }
+        60% { transform: scale(1); }
+    }
+    .anim-heart {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: heartbeat calc(0.95s / var(--rate)) infinite ease-in-out;
+    }
+
+    /* 2. FLUX SANGUINI PER ARTÈRIES I VENES */
+    @keyframes flowDown {
+        from { stroke-dashoffset: 36; }
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowUp {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 36; }
+    }
+    .blood-artery {
+        stroke-dasharray: 9 9;
+        animation: flowDown calc(0.85s / var(--rate)) linear infinite;
+    }
+    .blood-vein {
+        stroke-dasharray: 9 9;
+        animation: flowUp calc(0.85s / var(--rate)) linear infinite;
+    }
+
+    /* 3. PULMONS I DIAFRAGMA (INSPIRACIÓ / EXPIRACIÓ) */
+    @keyframes breatheLungs {
+        0%, 100% { transform: scale(0.94, 0.95); }
+        48% { transform: scale(1.06, 1.05); }
+    }
+    @keyframes moveDiaphragm {
+        0%, 100% { transform: translateY(-6px); }
+        48% { transform: translateY(10px); }
+    }
+    @keyframes airFlow {
+        0% { transform: translateY(0px); opacity: 0.2; }
+        45% { transform: translateY(120px); opacity: 1; }
+        55% { transform: translateY(120px); opacity: 0.9; }
+        100% { transform: translateY(0px); opacity: 0.2; }
+    }
+    .anim-lungs {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: breatheLungs calc(3.4s / var(--rate)) infinite ease-in-out;
+    }
+    .anim-diaphragm {
+        animation: moveDiaphragm calc(3.4s / var(--rate)) infinite ease-in-out;
+    }
+    .anim-air {
+        animation: airFlow calc(3.4s / var(--rate)) infinite ease-in-out;
+    }
+
+    /* 4. DIGESTIÓ (CONTRACCIÓ ESTÓMAC + BOL ALIMENTARI) */
+    @keyframes churnStomach {
+        0%, 100% { transform: scale(1, 1); }
+        50% { transform: scale(1.05, 0.96); }
+    }
+    .anim-stomach {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: churnStomach calc(2.2s / var(--rate)) infinite ease-in-out;
+    }
+
+    /* 5. LOCOMOTOR (FLEXIÓ DEL BRAÇ I BÍCEPS) */
+    @keyframes flexBicep {
+        0%, 100% { transform: scale(1, 1); }
+        50% { transform: scale(1.22, 0.92); }
+    }
+    @keyframes swingForearm {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(-34deg); }
+    }
+    .anim-bicep {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: flexBicep calc(2.2s / var(--rate)) infinite ease-in-out;
+    }
+    .anim-forearm {
+        transform-box: fill-box;
+        transform-origin: 50% 10%;
+        animation: swingForearm calc(2.2s / var(--rate)) infinite ease-in-out;
     }
 
     .organ-badge {
@@ -134,7 +267,7 @@ title: Jo Recursos - Explorador del Cos Humà
     }
 
     .organ-title {
-        font-size: 1.9rem;
+        font-size: 1.85rem;
         font-weight: 900;
         text-transform: uppercase;
         margin: 0 0 14px 0;
@@ -167,9 +300,7 @@ title: Jo Recursos - Explorador del Cos Humà
         cursor: pointer;
     }
 
-    .organ-chip.active {
-        background: #ffb3c6;
-    }
+    .organ-chip.active { background: #ffb3c6; }
 
     .quiz-prompt {
         background: #ffd166;
@@ -223,6 +354,7 @@ title: Jo Recursos - Explorador del Cos Humà
         .print-only { display: block !important; }
         .body-grid { grid-template-columns: 1fr 1fr; }
         .diagram-panel, .info-panel { box-shadow: none; border-width: 3px; }
+        .svg-animated * { animation: none !important; }
     }
 </style>
 
@@ -235,17 +367,17 @@ title: Jo Recursos - Explorador del Cos Humà
     </button>
 </div>
 
-<div class="hero-brutal hero-green no-print" style="margin-bottom: 32px; padding: 34px 30px;">
+<div class="hero-brutal hero-green no-print" style="margin-bottom: 30px; padding: 34px 30px;">
     <h1><i class="fas fa-heartbeat"></i> Explorador del Cos Humà</h1>
     <p class="subtitle">
-        Explora els aparells del cos humà, descobreix la funció de cada òrgan, supera el quiz interactiu o imprimeix fitxes mudes.
+        Models anatòmics animats en temps real: observa el batec, la respiració i la digestió en repòs o fent esport!
     </p>
 </div>
 
 <div class="sys-tabs no-print" role="tablist">
-    <button type="button" class="sys-btn active" onclick="selectSystem('digestiu', this)"><i class="fas fa-apple-alt"></i> Digestiu</button>
+    <button type="button" class="sys-btn active" onclick="selectSystem('circulatori', this)"><i class="fas fa-heart"></i> Circulatori</button>
     <button type="button" class="sys-btn" onclick="selectSystem('respiratori', this)"><i class="fas fa-wind"></i> Respiratori</button>
-    <button type="button" class="sys-btn" onclick="selectSystem('circulatori', this)"><i class="fas fa-heart"></i> Circulatori</button>
+    <button type="button" class="sys-btn" onclick="selectSystem('digestiu', this)"><i class="fas fa-apple-alt"></i> Digestiu</button>
     <button type="button" class="sys-btn" onclick="selectSystem('locomotor', this)"><i class="fas fa-running"></i> Locomotor</button>
 </div>
 
@@ -267,17 +399,33 @@ title: Jo Recursos - Explorador del Cos Humà
 
 <div class="body-grid">
     <div class="diagram-panel">
-        <div id="svg-stage"></div>
-        <p class="no-print" style="text-align:center; font-weight:900; margin:12px 0 0 0; font-size:0.9rem;">
-            <i class="fas fa-hand-pointer"></i> Fes clic directament sobre qualsevol òrgan numerat
-        </p>
+        <div class="anim-bar no-print">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="mini-pill" id="btn-anim-toggle" onclick="toggleAnim()">
+                    <i class="fas fa-pause"></i> Pausa
+                </button>
+                <button type="button" class="mini-pill active" id="btn-rate-rest" onclick="setPhysioRate(1)">
+                    🧘 Repòs
+                </button>
+                <button type="button" class="mini-pill" id="btn-rate-sport" onclick="setPhysioRate(2)">
+                    🏃 Fent esport
+                </button>
+            </div>
+            <span id="rate-indicator" style="font-weight:900; font-size:0.85rem;">70 bpm</span>
+        </div>
+
+        <div id="svg-stage" class="svg-animated"></div>
+
+        <div id="live-status" class="live-status no-print">
+            ❤️ El cor bombeja sang oxigenada (vermell) per les artèries i retorna sang (blau) per les venes.
+        </div>
     </div>
 
     <div class="info-panel">
         <!-- VISTA EXPLORAR -->
         <div id="view-explore">
-            <span id="organ-sys-badge" class="organ-badge">Aparell Digestiu</span>
-            <h2 id="organ-name" class="organ-title">Estómac</h2>
+            <span id="organ-sys-badge" class="organ-badge">Aparell Circulatori</span>
+            <h2 id="organ-name" class="organ-title">1. Cor</h2>
             <div class="organ-box" style="background:#b7e4c7;">
                 <strong><i class="fas fa-cogs"></i> Funció principal:</strong>
                 <div id="organ-func" style="margin-top:6px;"></div>
@@ -327,85 +475,152 @@ title: Jo Recursos - Explorador del Cos Humà
 <script>
 (function () {
     var SYSTEMS = {
-        digestiu: {
-            title: 'Aparell Digestiu',
+        circulatori: {
+            title: 'Aparell Circulatori',
+            restLabel: '70 bpm (repòs)',
+            sportLabel: '140 bpm (esport!)',
+            liveMsg: '❤️ Observa el cor bategant: les artèries (vermell) porten oxigen i les venes (blau) retornen la sang.',
             organs: [
-                { id: 'boca', num: 1, name: 'Boca', func: 'Mastega els aliments amb les dents i els barreja amb la saliva per formar el bol alimentari.', fact: 'Produïm més d\'un litre de saliva cada dia per ajudar a digerir el menjar.', care: 'Renta\'t les dents després de cada àpat i mastega a poc a poc.' },
-                { id: 'esofag', num: 2, name: 'Esòfag', func: 'Tub muscular que porta l\'aliment des de la boca fins a l\'estómac.', fact: 'Empènyer el menjar cap avall triga només uns 7 segons gràcies a moviments musculars.', care: 'Menja assegut i sense presses per evitar ennuegar-te.' },
-                { id: 'fetge', num: 3, name: 'Fetge', func: 'Fabrica la bilis per digerir els greixos i neteja la sang de substàncies tòxiques.', fact: 'És l\'òrgan intern més gran del cos humà i té capacitat de regenerar-se.', care: 'Beu molta aigua i evita l\'excés d\'aliments ultraprocessats.' },
-                { id: 'estomac', num: 4, name: 'Estómac', func: 'Barreja els aliments amb sucs gàstrics àcids per desfer-los en una pasta anomenada quim.', fact: 'L\'àcid de l\'estómac és tan fort que té una capa de moc especial per protegir-se.', care: 'Fes àpats regulars i no abusis de begudes ensucrades.' },
-                { id: 'intesti-prim', num: 5, name: 'Intestí prim', func: 'Absorbeix els nutrients dels aliments i els passa a la sang perquè arribin a tot el cos.', fact: 'Tot i estar molt plegat dins la panxa, pot mesurar entre 6 i 7 metres de llarg!', care: 'Menja fruita, verdura i llegums rics en vitamines.' },
-                { id: 'intesti-gros', num: 6, name: 'Intestí gros', func: 'Absorbeix l\'aigua restant i forma els residus que el cos expulsarà.', fact: 'Hi viuen milions de bacteris beneficiosos (microbiota) que ajuden les nostres defenses.', care: 'Pren aliments amb fibra (fruita, civada, verdures) i hidrata\'t bé.' }
+                { id: 'cor', num: 1, name: 'Cor', func: 'Múscul potent de 4 cavitats que bombeja la sang sense parar per fer-la circular per tot el cos.', fact: 'El cor batega unes 100.000 vegades cada dia i accelera al doble quan correm!', care: 'Fes exercici regular (córrer, nedar, bici) i dorm les hores necessàries.' },
+                { id: 'arteries', num: 2, name: 'Artèries (Aorta)', func: 'Vasos sanguinis de parets gruixudes que porten sang rica en oxigen des del cor cap a tots els òrgans.', fact: 'L\'artèria aorta és la més gran del cos i surt directament de la part superior del cor.', care: 'Una dieta variada amb oli d\'oliva, fruita i peix ajuda a mantenir-les netes.' },
+                { id: 'venes', num: 3, name: 'Venes (Cava)', func: 'Vasos sanguinis que retornen la sang cap al cor per tornar-se a oxigenar als pulmons.', fact: 'Tenen petites vàlvules internes perquè la sang no tiri mai enrere per efecte de la gravetat.', care: 'No estiguis massa hores seguides assegut; mou les cames sovint.' },
+                { id: 'capillars', num: 4, name: 'Xarxa de Capil·lars', func: 'Vasos microscòpics que connecten artèries i venes per lliurar oxigen i nutrients a cada cèl·lula.', fact: 'Si poséssim tots els vasos sanguinis en fila, farien més de dues voltes a la Terra!', care: 'Hidrata\'t bé perquè la sang flueixi fàcilment per tot el cos.' }
             ],
-            svg: '<svg viewBox="0 0 360 460" aria-label="Diagrama Aparell Digestiu">' +
-                '<path d="M120,40 C120,10 240,10 240,40 L255,115 C295,130 310,180 310,260 L300,445 L60,445 L50,260 C50,180 65,130 105,115 Z" fill="#fdfdfd" stroke="#000" stroke-width="5"/>' +
-                '<g class="organ-part" data-id="boca"><ellipse cx="180" cy="68" rx="34" ry="18" fill="#ffb3c6" stroke="#000" stroke-width="4"/><circle cx="180" cy="68" r="12" class="organ-tag-bg"/><text x="180" y="68" class="organ-tag-text">1</text></g>' +
-                '<g class="organ-part" data-id="esofag"><rect x="167" y="88" width="26" height="102" rx="10" fill="#ffe6a7" stroke="#000" stroke-width="4"/><circle cx="180" cy="138" r="12" class="organ-tag-bg"/><text x="180" y="138" class="organ-tag-text">2</text></g>' +
-                '<g class="organ-part" data-id="fetge"><path d="M98,195 C98,170 165,168 180,192 C162,218 118,238 98,225 Z" fill="#e76f51" stroke="#000" stroke-width="4"/><circle cx="132" cy="200" r="12" class="organ-tag-bg"/><text x="132" y="200" class="organ-tag-text">3</text></g>' +
-                '<g class="organ-part" data-id="estomac"><path d="M180,188 C230,175 268,215 248,258 C232,285 178,282 168,255 C164,235 182,218 180,188 Z" fill="#ffd166" stroke="#000" stroke-width="4"/><circle cx="212" cy="235" r="12" class="organ-tag-bg"/><text x="212" y="235" class="organ-tag-text">4</text></g>' +
-                '<g class="organ-part" data-id="intesti-gros"><path d="M105,390 L105,305 C105,288 255,288 255,305 L255,395 C255,412 195,412 195,432 L165,432 L165,395 L228,395 L228,318 L132,318 L132,390 Z" fill="#b7e4c7" stroke="#000" stroke-width="4"/><circle cx="118" cy="345" r="12" class="organ-tag-bg"/><text x="118" y="345" class="organ-tag-text">6</text></g>' +
-                '<g class="organ-part" data-id="intesti-prim"><rect x="138" y="324" width="84" height="64" rx="18" fill="#ffb3c6" stroke="#000" stroke-width="4"/><path d="M148,342 H212 M148,358 H212 M148,374 H212" stroke="#000" stroke-width="3" stroke-linecap="round"/><circle cx="180" cy="356" r="12" class="organ-tag-bg"/><text x="180" y="356" class="organ-tag-text">5</text></g>' +
+            svg: '<svg viewBox="0 0 380 460" aria-label="Model animat Aparell Circulatori">' +
+                '<defs>' +
+                '<linearGradient id="torsoGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#f5e6d3"/></linearGradient>' +
+                '<radialGradient id="heartGrad" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ff6b81"/><stop offset="100%" stop-color="#c9184a"/></radialGradient>' +
+                '</defs>' +
+                '<path d="M145,28 C145,8 235,8 235,28 L235,76 C235,96 250,104 278,116 C318,132 332,182 328,275 L314,448 L66,448 L52,275 C48,182 62,132 102,116 C130,104 145,96 145,76 Z" fill="url(#torsoGrad)" stroke="#000" stroke-width="5"/>' +
+                '<ellipse cx="190" cy="48" rx="34" ry="20" fill="#ffe5ec" stroke="#000" stroke-width="2" stroke-dasharray="4 3"/>' +
+                '<g class="organ-part" data-id="arteries">' +
+                '<path d="M178,180 C178,135 170,105 174,56 M174,175 C135,175 102,195 84,260 M176,222 L176,310 L132,425" fill="none" stroke="#b91c1c" stroke-width="14" stroke-linecap="round"/>' +
+                '<path class="blood-artery" d="M178,180 C178,135 170,105 174,56 M174,175 C135,175 102,195 84,260 M176,222 L176,310 L132,425" fill="none" stroke="#ffccd5" stroke-width="5" stroke-linecap="round"/>' +
+                '<circle cx="110" cy="196" r="13" class="organ-tag-bg"/><text x="110" y="196" class="organ-tag-text">2</text></g>' +
+                '<g class="organ-part" data-id="venes">' +
+                '<path d="M204,180 C204,135 212,105 208,56 M206,175 C245,175 278,195 296,260 M204,222 L204,310 L248,425" fill="none" stroke="#1d4ed8" stroke-width="14" stroke-linecap="round"/>' +
+                '<path class="blood-vein" d="M204,180 C204,135 212,105 208,56 M206,175 C245,175 278,195 296,260 M204,222 L204,310 L248,425" fill="none" stroke="#bfdbfe" stroke-width="5" stroke-linecap="round"/>' +
+                '<circle cx="270" cy="196" r="13" class="organ-tag-bg"/><text x="270" y="196" class="organ-tag-text">3</text></g>' +
+                '<g class="organ-part" data-id="capillars">' +
+                '<path d="M135,382 C162,360 218,360 245,382 M132,398 C165,384 215,384 248,398 M130,414 C168,428 212,428 250,414" fill="none" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>' +
+                '<circle cx="190" cy="392" r="13" class="organ-tag-bg"/><text x="190" y="392" class="organ-tag-text">4</text></g>' +
+                '<g class="organ-part anim-heart" data-id="cor">' +
+                '<path class="outline-target" d="M192,258 C148,232 140,180 168,166 C182,160 190,174 196,184 C202,172 214,160 228,168 C254,184 240,234 192,258 Z" fill="url(#heartGrad)" stroke="#000" stroke-width="4.5"/>' +
+                '<path d="M174,188 C178,176 190,178 192,190" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>' +
+                '<circle cx="194" cy="208" r="13" class="organ-tag-bg"/><text x="194" y="208" class="organ-tag-text">1</text></g>' +
                 '</svg>'
         },
         respiratori: {
             title: 'Aparell Respiratori',
+            restLabel: '16 resp./min (repòs)',
+            sportLabel: '36 resp./min (esport!)',
+            liveMsg: '🌬️ Observa com el diafragma baixa quan els pulmons s\'omplen d\'aire (inspiració) i puja en expulsar-lo!',
             organs: [
                 { id: 'nas', num: 1, name: 'Fosses nasals', func: 'Filtren, escalfen i humitegen l\'aire que inspirem abans que arribi als pulmons.', fact: 'Respirar pel nas protegeix la gola del fred i reté la pols gràcies als pèls microscòpics.', care: 'Procura respirar pel nas, especialment quan fa fred o fas esport.' },
-                { id: 'traquea', num: 2, name: 'Tràquea', func: 'Conducte rígid amb anells de cartílag que porta l\'aire des de la laringe cap als bronquis.', fact: 'Té uns 16 a 20 anells en forma de C perquè el tub no s\'aixafi mai.', care: 'Evita espais amb fum i ventila sovint les habitacions.' },
-                { id: 'bronquis', num: 3, name: 'Bronquis', func: 'Dues branques principals que reparteixen l\'aire cap al pulmó dret i el pulmó esquerre.', fact: 'Es ramifiquen com un arbre invertit en milers de tubs petitíssims (bronquíols).', care: 'Fes activitat física a l\'aire lliure per enfortir la capacitat respiratòria.' },
-                { id: 'pulmons', num: 4, name: 'Pulmons', func: 'Òrgans esponjosos on l\'oxigen de l\'aire passa a la sang i s\'expulsa el diòxid de carboni.', fact: 'El pulmó esquerre és una mica més petit que el dret per deixar espai al cor!', care: 'Allunya\'t del tabac i la contaminació; practica respiracions profundes.' },
+                { id: 'traquea', num: 2, name: 'Tràquea', func: 'Conducte rígid amb anells de cartílag que porta l\'aire des de la laringe cap als bronquis.', fact: 'Té entre 16 i 20 anells en forma de C perquè el tub no s\'aixafi mai.', care: 'Evita espais amb fum i ventila sovint les habitacions.' },
+                { id: 'bronquis', num: 3, name: 'Bronquis i Bronquíols', func: 'Dues branques principals que es ramifiquen com un arbre per repartir l\'aire dins de cada pulmó.', fact: 'Acaben en milions de saquets microscòpics anomenats alvèols.', care: 'Fes activitat física a l\'aire lliure per enfortir la capacitat respiratòria.' },
+                { id: 'pulmons', num: 4, name: 'Pulmons', func: 'Òrgans esponjosos on l\'oxigen passa a la sang i s\'expulsa el diòxid de carboni.', fact: 'El pulmó esquerre és lleugerament més petit que el dret per deixar espai al cor!', care: 'Allunya\'t del tabac i la contaminació; practica respiracions profundes.' },
                 { id: 'diafragma', num: 5, name: 'Diafragma', func: 'Múscul situat sota els pulmons que baixa en inspirar i puja en expirar per moure l\'aire.', fact: 'El singlot apareix quan el diafragma fa petites contraccions involuntàries.', care: 'Mantingues una bona postura de l\'esquena per deixar-lo moure lliurement.' }
             ],
-            svg: '<svg viewBox="0 0 360 440" aria-label="Diagrama Aparell Respiratori">' +
-                '<path d="M120,35 C120,10 240,10 240,35 L255,110 C295,125 312,180 312,265 L302,425 L58,425 L48,265 C48,180 65,125 105,110 Z" fill="#fdfdfd" stroke="#000" stroke-width="5"/>' +
-                '<g class="organ-part" data-id="nas"><ellipse cx="180" cy="65" rx="30" ry="20" fill="#ffd166" stroke="#000" stroke-width="4"/><circle cx="180" cy="65" r="12" class="organ-tag-bg"/><text x="180" y="65" class="organ-tag-text">1</text></g>' +
-                '<g class="organ-part" data-id="traquea"><rect x="166" y="88" width="28" height="96" rx="8" fill="#a2d2ff" stroke="#000" stroke-width="4"/><path d="M168,108 H192 M168,128 H192 M168,148 H192 M168,168 H192" stroke="#000" stroke-width="3"/><circle cx="180" cy="136" r="12" class="organ-tag-bg"/><text x="180" y="136" class="organ-tag-text">2</text></g>' +
-                '<g class="organ-part" data-id="pulmons"><path d="M158,185 C102,178 78,240 82,312 C86,348 138,348 158,332 Z" fill="#ffb3c6" stroke="#000" stroke-width="4"/><path d="M202,185 C258,178 282,240 278,312 C274,348 222,348 202,332 Z" fill="#ffb3c6" stroke="#000" stroke-width="4"/><circle cx="242" cy="272" r="12" class="organ-tag-bg"/><text x="242" y="272" class="organ-tag-text">4</text></g>' +
-                '<g class="organ-part" data-id="bronquis"><path d="M180,180 L132,230 M180,180 L228,230 M132,230 L114,255 M228,230 L246,255" stroke="#118ab2" stroke-width="10" stroke-linecap="round"/><circle cx="132" cy="230" r="12" class="organ-tag-bg"/><text x="132" y="230" class="organ-tag-text">3</text></g>' +
-                '<g class="organ-part" data-id="diafragma"><path d="M84,358 Q180,318 276,358 L276,385 Q180,348 84,385 Z" fill="#cdb4db" stroke="#000" stroke-width="4"/><circle cx="180" cy="358" r="12" class="organ-tag-bg"/><text x="180" y="358" class="organ-tag-text">5</text></g>' +
+            svg: '<svg viewBox="0 0 380 450" aria-label="Model animat Aparell Respiratori">' +
+                '<defs>' +
+                '<linearGradient id="lungGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffccd5"/><stop offset="100%" stop-color="#ff758f"/></linearGradient>' +
+                '</defs>' +
+                '<path d="M145,28 C145,8 235,8 235,28 L235,76 C235,96 250,104 278,116 C318,132 332,182 328,275 L314,435 L66,435 L52,275 C48,182 62,132 102,116 C130,104 145,96 145,76 Z" fill="#fffaf3" stroke="#000" stroke-width="5"/>' +
+                '<g class="organ-part" data-id="nas"><path d="M162,48 C162,36 218,36 218,48 L210,76 C200,82 180,82 170,76 Z" fill="#ffd166" stroke="#000" stroke-width="4"/><circle cx="190" cy="58" r="13" class="organ-tag-bg"/><text x="190" y="58" class="organ-tag-text">1</text></g>' +
+                '<g class="organ-part" data-id="traquea"><rect x="176" y="82" width="28" height="104" rx="10" fill="#a2d2ff" stroke="#000" stroke-width="4"/>' +
+                '<path d="M178,100 H202 M178,116 H202 M178,132 H202 M178,148 H202 M178,164 H202" stroke="#000" stroke-width="3"/>' +
+                '<circle cx="190" cy="132" r="13" class="organ-tag-bg"/><text x="190" y="132" class="organ-tag-text">2</text></g>' +
+                '<g class="anim-lungs">' +
+                '<g class="organ-part" data-id="pulmons">' +
+                '<path class="outline-target" d="M172,180 C112,172 80,235 84,316 C88,354 148,354 172,334 Z" fill="url(#lungGrad)" stroke="#000" stroke-width="4.5"/>' +
+                '<path class="outline-target" d="M208,180 C268,172 300,235 296,316 C292,354 232,354 208,334 Z" fill="url(#lungGrad)" stroke="#000" stroke-width="4.5"/>' +
+                '<circle cx="258" cy="276" r="13" class="organ-tag-bg"/><text x="258" y="276" class="organ-tag-text">4</text></g>' +
+                '<g class="organ-part" data-id="bronquis">' +
+                '<path d="M190,178 L138,232 M138,232 L112,256 M138,232 L134,274 M190,178 L242,232 M242,232 L268,256 M242,232 L246,274" fill="none" stroke="#0077b6" stroke-width="8" stroke-linecap="round"/>' +
+                '<circle cx="138" cy="232" r="13" class="organ-tag-bg"/><text x="138" y="232" class="organ-tag-text">3</text></g>' +
+                '</g>' +
+                '<g class="anim-air"><circle cx="190" cy="74" r="6" fill="#00b4d8" stroke="#000" stroke-width="2"/><circle cx="184" cy="92" r="4" fill="#90e0ef"/></g>' +
+                '<g class="organ-part anim-diaphragm" data-id="diafragma"><path class="outline-target" d="M84,368 Q190,322 296,368 L296,396 Q190,354 84,396 Z" fill="#cdb4db" stroke="#000" stroke-width="4.5"/><circle cx="190" cy="368" r="13" class="organ-tag-bg"/><text x="190" y="368" class="organ-tag-text">5</text></g>' +
                 '</svg>'
         },
-        circulatori: {
-            title: 'Aparell Circulatori',
+        digestiu: {
+            title: 'Aparell Digestiu',
+            restLabel: 'Digestió normal',
+            sportLabel: 'Digestió ràpida (×2)',
+            liveMsg: '🍎 Segueix el bol alimentari (punt groc) baixant per l\'esòfag cap a l\'estómac i els intestins!',
             organs: [
-                { id: 'cor', num: 1, name: 'Cor', func: 'Múscul potent que bombeja la sang sense parar per fer-la circular per tot el cos.', fact: 'El cor batega unes 100.000 vegades cada dia, fins i tot mentre dorms!', care: 'Fes exercici regular (córrer, nedar, bici) i dorm les hores necessàries.' },
-                { id: 'arteries', num: 2, name: 'Artèries', func: 'Vasos sanguinis que porten la sang rica en oxigen des del cor cap a tots els òrgans.', fact: 'Tenen parets gruixudes i elàstiques per resistir la força amb què bombeja el cor.', care: 'Una dieta variada amb oli d\'oliva, fruita i peix ajuda a mantenir-les netes.' },
-                { id: 'venes', num: 3, name: 'Venes', func: 'Vasos sanguinis que retornen la sang cap al cor per tornar-se a oxigenar als pulmons.', fact: 'Al seu interior tenen petites vàlvules perquè la sang no tiri mai enrere.', care: 'No estiguis massa hores seguides assegut; mou les cames sovint.' },
-                { id: 'capillars', num: 4, name: 'Capil·lars', func: 'Vasos microscòpics que connecten artèries i venes per lliurar oxigen i nutrients a les cèl·lules.', fact: 'Si poséssim tots els vasos sanguinis en fila, farien més de dues voltes a la Terra!', care: 'Hidrata\'t bé perquè la sang flueixi fàcilment per tot el cos.' }
+                { id: 'boca', num: 1, name: 'Boca', func: 'Mastega els aliments amb les dents i els barreja amb la saliva per formar el bol alimentari.', fact: 'Produïm més d\'un litre de saliva cada dia per ajudar a digerir el menjar.', care: 'Renta\'t les dents després de cada àpat i mastega a poc a poc.' },
+                { id: 'esofag', num: 2, name: 'Esòfag', func: 'Tub muscular que porta l\'aliment des de la boca fins a l\'estómac.', fact: 'Empènyer el menjar cap avall triga només uns 7 segons gràcies als moviments peristàltics.', care: 'Menja assegut i sense presses per evitar ennuegar-te.' },
+                { id: 'fetge', num: 3, name: 'Fetge', func: 'Fabrica la bilis per digerir els greixos i neteja la sang de substàncies tòxiques.', fact: 'És l\'òrgan intern més gran del cos humà i té capacitat de regenerar-se.', care: 'Beu molta aigua i evita l\'excés d\'aliments ultraprocessats.' },
+                { id: 'estomac', num: 4, name: 'Estómac', func: 'Barreja els aliments amb sucs gàstrics àcids per desfer-los en una pasta anomenada quim.', fact: 'L\'estómac es mou i es contrau constantment com una batedora muscular.', care: 'Fes àpats regulars i no abusis de begudes ensucrades.' },
+                { id: 'intesti-prim', num: 5, name: 'Intestí prim', func: 'Absorbeix els nutrients dels aliments i els passa a la sang perquè arribin a tot el cos.', fact: 'Tot i estar molt plegat dins la panxa, pot mesurar entre 6 i 7 metres de llarg!', care: 'Menja fruita, verdura i llegums rics en vitamines.' },
+                { id: 'intesti-gros', num: 6, name: 'Intestí gros', func: 'Absorbeix l\'aigua restant i forma els residus que el cos expulsarà.', fact: 'Hi viuen milions de bacteris beneficiosos (microbiota) que ajuden les nostres defenses.', care: 'Pren aliments amb fibra (fruita, civada, verdures) i hidrata\'t bé.' }
             ],
-            svg: '<svg viewBox="0 0 360 440" aria-label="Diagrama Aparell Circulatori">' +
-                '<path d="M120,35 C120,10 240,10 240,35 L255,110 C295,125 312,180 312,265 L302,425 L58,425 L48,265 C48,180 65,125 105,110 Z" fill="#fdfdfd" stroke="#000" stroke-width="5"/>' +
-                '<g class="organ-part" data-id="arteries"><path d="M170,180 L170,70 M170,180 L95,215 M170,220 L125,390" stroke="#ef476f" stroke-width="11" stroke-linecap="round"/><circle cx="112" cy="208" r="12" class="organ-tag-bg"/><text x="112" y="208" class="organ-tag-text">2</text></g>' +
-                '<g class="organ-part" data-id="venes"><path d="M196,180 L196,70 M196,180 L268,215 M196,220 L242,390" stroke="#118ab2" stroke-width="11" stroke-linecap="round"/><circle cx="250" cy="208" r="12" class="organ-tag-bg"/><text x="250" y="208" class="organ-tag-text">3</text></g>' +
-                '<g class="organ-part" data-id="capillars"><path d="M125,365 Q182,340 240,365 M128,382 Q182,402 238,382" fill="none" stroke="#9d4edd" stroke-width="6"/><circle cx="182" cy="374" r="12" class="organ-tag-bg"/><text x="182" y="374" class="organ-tag-text">4</text></g>' +
-                '<g class="organ-part" data-id="cor"><path d="M185,252 C145,222 140,175 168,168 C182,165 188,178 192,186 C198,176 206,165 220,170 C244,180 232,226 185,252 Z" fill="#ef476f" stroke="#000" stroke-width="4"/><circle cx="190" cy="204" r="12" class="organ-tag-bg"/><text x="190" y="204" class="organ-tag-text">1</text></g>' +
+            svg: '<svg viewBox="0 0 380 460" aria-label="Model animat Aparell Digestiu">' +
+                '<path d="M145,28 C145,8 235,8 235,28 L235,76 C235,96 250,104 278,116 C318,132 332,182 328,275 L314,448 L66,448 L52,275 C48,182 62,132 102,116 C130,104 145,96 145,76 Z" fill="#fffaf3" stroke="#000" stroke-width="5"/>' +
+                '<g class="organ-part" data-id="boca"><ellipse cx="190" cy="60" rx="34" ry="18" fill="#ffb3c6" stroke="#000" stroke-width="4"/><circle cx="190" cy="60" r="13" class="organ-tag-bg"/><text x="190" y="60" class="organ-tag-text">1</text></g>' +
+                '<g class="organ-part" data-id="esofag"><rect x="178" y="80" width="24" height="106" rx="10" fill="#ffe6a7" stroke="#000" stroke-width="4"/><circle cx="190" cy="132" r="13" class="organ-tag-bg"/><text x="190" y="132" class="organ-tag-text">2</text></g>' +
+                '<g class="organ-part" data-id="fetge"><path d="M104,196 C104,168 172,166 190,192 C170,222 124,242 104,228 Z" fill="#e76f51" stroke="#000" stroke-width="4"/><circle cx="140" cy="200" r="13" class="organ-tag-bg"/><text x="140" y="200" class="organ-tag-text">3</text></g>' +
+                '<g class="organ-part anim-stomach" data-id="estomac"><path class="outline-target" d="M190,188 C244,174 282,216 262,262 C244,290 186,288 176,258 C172,236 192,220 190,188 Z" fill="#ffd166" stroke="#000" stroke-width="4.5"/><circle cx="224" cy="236" r="13" class="organ-tag-bg"/><text x="224" y="236" class="organ-tag-text">4</text></g>' +
+                '<g class="organ-part" data-id="intesti-gros"><path d="M110,398 L110,308 C110,290 270,290 270,308 L270,400 C270,418 206,418 206,438 L174,438 L174,398 L242,398 L242,320 L138,320 L138,398 Z" fill="#b7e4c7" stroke="#000" stroke-width="4"/><circle cx="124" cy="350" r="13" class="organ-tag-bg"/><text x="124" y="350" class="organ-tag-text">6</text></g>' +
+                '<g class="organ-part" data-id="intesti-prim"><rect x="144" y="326" width="92" height="66" rx="20" fill="#ffb3c6" stroke="#000" stroke-width="4"/><path d="M156,342 Q190,334 224,342 M156,358 Q190,366 224,358 M156,374 Q190,366 224,374" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/><circle cx="190" cy="358" r="13" class="organ-tag-bg"/><text x="190" y="358" class="organ-tag-text">5</text></g>' +
+                '<circle r="8" fill="#fb8500" stroke="#000" stroke-width="2.5"><animateMotion dur="5s" repeatCount="indefinite" path="M190,62 L190,190 Q235,235 195,280 L190,340 L220,365 L160,380 L124,350 L124,306 L256,306 L256,406 L190,428"/></circle>' +
                 '</svg>'
         },
         locomotor: {
             title: 'Aparell Locomotor',
+            restLabel: 'Moviment suau',
+            sportLabel: 'Flexió ràpida (×2)',
+            liveMsg: '💪 Observa com el bíceps s\'escurça i s\'engruixeix en contraure\'s per aixecar l\'avantbraç pel colze!',
             organs: [
                 { id: 'crani', num: 1, name: 'Crani', func: 'Conjunt d\'ossos molt resistents que formen una caixa protectora al voltant del cervell.', fact: 'Quan naixem, els ossos del crani encara no estan del tot soldats perquè el cervell pugui créixer.', care: 'Porta sempre casc quan vagis en bicicleta, patinet o patins.' },
-                { id: 'columna', num: 2, name: 'Columna vertebral', func: 'Eix central format per vèrtebres que sosté el tronc i protegeix la medul·la espinal.', fact: 'Està formada per 33 vèrtebres que ens permeten flexionar i girar l\'esquena.', care: 'Porta la motxilla ben ajustada sobre les dues espatlles i seu recte.' },
+                { id: 'columna', num: 2, name: 'Columna vertebral', func: 'Eix central format per 33 vèrtebres que sosté el tronc i protegeix la medul·la espinal.', fact: 'Ens permet flexionar, estirar i girar l\'esquena amb seguretat.', care: 'Porta la motxilla ben ajustada sobre les dues espatlles i seu recte.' },
                 { id: 'costelles', num: 3, name: 'Caixa toràcica (Costelles)', func: 'Protegeix òrgans vitals com el cor i els pulmons davant possibles cops.', fact: 'Tenim 12 parells de costelles que es mouen lleugerament cada vegada que respirem.', care: 'Prendre calci (llet, iogurt, ametlles, bròquil) enforteix els ossos.' },
-                { id: 'musculs', num: 4, name: 'Músculs (Bíceps / Quàdriceps)', func: 'S\'estiren i es contrauen estirant els ossos per produir tot tipus de moviments.', fact: 'El cos humà té més de 600 músculs; només per somriure en fem servir més de 15!', care: 'Escalfa abans de fer esport i estira en acabar.' },
-                { id: 'articulacions', num: 5, name: 'Articulacions (Genoll / Colze)', func: 'Punts d\'unió entre dos o més ossos que permeten doblegar i moure les extremitats.', fact: 'El genoll és l\'articulació més gran del nostre cos i suporta el pes en caminar.', care: 'Fes servir calçat adequat per a l\'esport i evita sobrecàrregues.' }
+                { id: 'musculs', num: 4, name: 'Músculs (Bíceps)', func: 'S\'estiren i es contrauen estirant els ossos per produir tot tipus de moviments.', fact: 'El cos humà té més de 600 músculs; només per somriure en fem servir més de 15!', care: 'Escalfa abans de fer esport i estira en acabar.' },
+                { id: 'articulacions', num: 5, name: 'Articulacions (Colze i Genoll)', func: 'Punts d\'unió entre dos o més ossos que actuen com a frontisses per moure les extremitats.', fact: 'El genoll és l\'articulació més gran del nostre cos i suporta tot el nostre pes.', care: 'Fes servir calçat adequat per a l\'esport i evita sobrecàrregues.' }
             ],
-            svg: '<svg viewBox="0 0 360 450" aria-label="Diagrama Aparell Locomotor">' +
-                '<g class="organ-part" data-id="crani"><circle cx="180" cy="64" r="40" fill="#ffe6a7" stroke="#000" stroke-width="4"/><circle cx="180" cy="64" r="12" class="organ-tag-bg"/><text x="180" y="64" class="organ-tag-text">1</text></g>' +
-                '<g class="organ-part" data-id="columna"><rect x="168" y="108" width="24" height="165" rx="8" fill="#e9ecef" stroke="#000" stroke-width="4"/><path d="M170,130 H190 M170,152 H190 M170,174 H190 M170,196 H190 M170,218 H190 M170,240 H190" stroke="#000" stroke-width="3"/><circle cx="180" cy="242" r="12" class="organ-tag-bg"/><text x="180" y="242" class="organ-tag-text">2</text></g>' +
-                '<g class="organ-part" data-id="costelles"><rect x="122" y="128" width="116" height="84" rx="28" fill="#a2d2ff" stroke="#000" stroke-width="4"/><path d="M132,150 H228 M132,170 H228 M132,190 H228" stroke="#000" stroke-width="4"/><circle cx="180" cy="170" r="12" class="organ-tag-bg"/><text x="180" y="170" class="organ-tag-text">3</text></g>' +
-                '<g class="organ-part" data-id="musculs"><ellipse cx="92" cy="186" rx="22" ry="48" fill="#ffb3c6" stroke="#000" stroke-width="4"/><ellipse cx="268" cy="186" rx="22" ry="48" fill="#ffb3c6" stroke="#000" stroke-width="4"/><ellipse cx="144" cy="316" rx="22" ry="50" fill="#ffb3c6" stroke="#000" stroke-width="4"/><ellipse cx="216" cy="316" rx="22" ry="50" fill="#ffb3c6" stroke="#000" stroke-width="4"/><circle cx="92" cy="186" r="12" class="organ-tag-bg"/><text x="92" y="186" class="organ-tag-text">4</text></g>' +
-                '<g class="organ-part" data-id="articulacions"><circle cx="144" cy="378" r="20" fill="#b7e4c7" stroke="#000" stroke-width="4"/><circle cx="216" cy="378" r="20" fill="#b7e4c7" stroke="#000" stroke-width="4"/><rect x="134" y="398" width="20" height="40" rx="6" fill="#e9ecef" stroke="#000" stroke-width="3"/><rect x="206" y="398" width="20" height="40" rx="6" fill="#e9ecef" stroke="#000" stroke-width="3"/><circle cx="216" cy="378" r="12" class="organ-tag-bg"/><text x="216" y="378" class="organ-tag-text">5</text></g>' +
+            svg: '<svg viewBox="0 0 380 450" aria-label="Model animat Aparell Locomotor">' +
+                '<g class="organ-part" data-id="crani"><circle cx="190" cy="60" r="38" fill="#ffe6a7" stroke="#000" stroke-width="4.5"/><circle cx="190" cy="60" r="13" class="organ-tag-bg"/><text x="190" y="60" class="organ-tag-text">1</text></g>' +
+                '<g class="organ-part" data-id="columna"><rect x="178" y="102" width="24" height="170" rx="8" fill="#e9ecef" stroke="#000" stroke-width="4"/><path d="M180,124 H200 M180,146 H200 M180,168 H200 M180,190 H200 M180,212 H200 M180,234 H200 M180,256 H200" stroke="#000" stroke-width="3"/><circle cx="190" cy="242" r="13" class="organ-tag-bg"/><text x="190" y="242" class="organ-tag-text">2</text></g>' +
+                '<g class="organ-part" data-id="costelles"><rect x="132" y="124" width="116" height="86" rx="28" fill="#a2d2ff" stroke="#000" stroke-width="4"/><path d="M142,146 H238 M142,166 H238 M142,186 H238" stroke="#000" stroke-width="4"/><circle cx="190" cy="166" r="13" class="organ-tag-bg"/><text x="190" y="166" class="organ-tag-text">3</text></g>' +
+                '<g class="organ-part anim-bicep" data-id="musculs"><ellipse class="outline-target" cx="100" cy="182" rx="22" ry="44" fill="#ff758f" stroke="#000" stroke-width="4"/><ellipse cx="280" cy="182" rx="22" ry="44" fill="#ff758f" stroke="#000" stroke-width="4"/><ellipse cx="154" cy="316" rx="22" ry="48" fill="#ff758f" stroke="#000" stroke-width="4"/><ellipse cx="226" cy="316" rx="22" ry="48" fill="#ff758f" stroke="#000" stroke-width="4"/><circle cx="100" cy="182" r="13" class="organ-tag-bg"/><text x="100" y="182" class="organ-tag-text">4</text></g>' +
+                '<g class="anim-forearm"><rect x="88" y="226" width="20" height="72" rx="8" fill="#e9ecef" stroke="#000" stroke-width="4"/></g>' +
+                '<rect x="272" y="226" width="20" height="72" rx="8" fill="#e9ecef" stroke="#000" stroke-width="4"/>' +
+                '<g class="organ-part" data-id="articulacions"><circle cx="98" cy="228" r="16" fill="#b7e4c7" stroke="#000" stroke-width="4"/><circle cx="154" cy="378" r="19" fill="#b7e4c7" stroke="#000" stroke-width="4"/><circle cx="226" cy="378" r="19" fill="#b7e4c7" stroke="#000" stroke-width="4"/><rect x="144" y="397" width="20" height="40" rx="6" fill="#e9ecef" stroke="#000" stroke-width="3"/><rect x="216" y="397" width="20" height="40" rx="6" fill="#e9ecef" stroke="#000" stroke-width="3"/><circle cx="226" cy="378" r="13" class="organ-tag-bg"/><text x="226" y="378" class="organ-tag-text">5</text></g>' +
                 '</svg>'
         }
     };
 
-    var currentSys = 'digestiu';
+    var currentSys = 'circulatori';
     var currentMode = 'explore';
-    var selectedOrganId = 'estomac';
-    var quizTarget = null;
-    var quizScore = 0;
-    var quizStreak = 0;
+    var selectedOrganId = 'cor';
+    var physioRate = 1;
+    var animPaused = false;
+    var quizTarget = null, quizScore = 0, quizStreak = 0;
+
+    function updateRateUI() {
+        var stage = document.getElementById('svg-stage');
+        stage.style.setProperty('--rate', physioRate);
+        stage.classList.toggle('svg-paused', animPaused);
+        var sys = SYSTEMS[currentSys];
+        document.getElementById('rate-indicator').textContent = physioRate === 1 ? sys.restLabel : sys.sportLabel;
+        document.getElementById('live-status').textContent = sys.liveMsg;
+        document.getElementById('btn-rate-rest').classList.toggle('active', physioRate === 1);
+        document.getElementById('btn-rate-sport').classList.toggle('active', physioRate === 2);
+        document.getElementById('btn-anim-toggle').innerHTML = animPaused ? '<i class="fas fa-play"></i> Reprodueix' : '<i class="fas fa-pause"></i> Pausa';
+    }
+
+    window.toggleAnim = function () {
+        animPaused = !animPaused;
+        updateRateUI();
+    };
+
+    window.setPhysioRate = function (r) {
+        physioRate = r;
+        animPaused = false;
+        updateRateUI();
+    };
 
     function renderDiagram() {
         var sys = SYSTEMS[currentSys];
@@ -420,6 +635,7 @@ title: Jo Recursos - Explorador del Cos Humà
                 handleOrganClick(oid);
             });
         });
+        updateRateUI();
     }
 
     function renderExploreInfo() {
@@ -524,6 +740,6 @@ title: Jo Recursos - Explorador del Cos Humà
         window.print();
     };
 
-    selectSystem('digestiu', document.querySelector('.sys-btn.active'));
+    selectSystem('circulatori', document.querySelector('.sys-btn.active'));
 })();
 </script>
