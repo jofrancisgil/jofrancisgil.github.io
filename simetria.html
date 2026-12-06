@@ -1,0 +1,458 @@
+---
+layout: default
+title: Jo Recursos - Estudi de Simetria i Mandales
+---
+
+<style>
+    .art-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .studio-grid {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 28px;
+        align-items: start;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) {
+        .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .tool-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        padding: 22px;
+    }
+
+    .tool-section {
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 3px dashed #000000;
+    }
+
+    .tool-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .tool-label {
+        display: block;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .mode-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .mode-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 8px 6px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .mode-btn.active {
+        background: #ffd166;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000000;
+    }
+
+    .color-dots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .color-dot {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #000000;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .color-dot.active {
+        transform: scale(1.15);
+        outline: 3px solid #ef476f;
+    }
+
+    .canvas-stage {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #sym-canvas {
+        border: 4px solid #000000;
+        background: #ffffff;
+        width: 100%;
+        max-width: 600px;
+        aspect-ratio: 1 / 1;
+        touch-action: none;
+        cursor: crosshair;
+        display: block;
+    }
+
+    .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+        justify-content: center;
+    }
+
+    .print-header { display: none; }
+
+    @media print {
+        .no-print { display: none !important; }
+        .studio-grid { display: block; }
+        .canvas-stage { border: none; box-shadow: none; padding: 0; }
+        #sym-canvas { max-width: 100%; width: 16cm; height: 16cm; margin: 0 auto; }
+        .print-header {
+            display: block;
+            text-align: center;
+            margin-bottom: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+    }
+</style>
+
+<div class="art-app-bar no-print">
+    <a href="art.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Art
+    </a>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-brutal" onclick="downloadSymmetry()">
+            <i class="fas fa-download"></i> Descarregar PNG
+        </button>
+        <button type="button" class="btn-brutal btn-brutal-secondary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir Fitxa
+        </button>
+    </div>
+</div>
+
+<div class="hero-brutal hero-purple no-print" style="margin-bottom: 36px; padding: 36px 32px;">
+    <h1><i class="fas fa-snowflake"></i> Simetria i Mandales</h1>
+    <p class="subtitle">
+        Dibuixa amb eixos de simetria automàtics o genera plantilles a mitges per imprimir i completar a mà.
+    </p>
+</div>
+
+<div class="print-header">
+    <h2>Completa la simetria — Nom: _________________________</h2>
+</div>
+
+<div class="studio-grid">
+    <aside class="tool-panel no-print">
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-arrows-alt-h"></i> Mode de Simetria</span>
+            <div class="mode-grid">
+                <button type="button" class="mode-btn active" onclick="setSymMode('vertical', this)">Vertical (2)</button>
+                <button type="button" class="mode-btn" onclick="setSymMode('horizontal', this)">Horitzontal</button>
+                <button type="button" class="mode-btn" onclick="setSymMode('quad', this)">4 Quadrants</button>
+                <button type="button" class="mode-btn" onclick="setSymMode('mandala6', this)">Mandala 6</button>
+                <button type="button" class="mode-btn" onclick="setSymMode('mandala8', this)">Mandala 8</button>
+                <button type="button" class="mode-btn" onclick="setSymMode('mandala12', this)">Mandala 12</button>
+            </div>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-paint-brush"></i> Color del Pinzell</span>
+            <div class="color-dots" id="sym-colors">
+                <button type="button" class="color-dot active" style="background:#000000;" onclick="setBrushColor('#000000', this)"></button>
+                <button type="button" class="color-dot" style="background:#ef476f;" onclick="setBrushColor('#ef476f', this)"></button>
+                <button type="button" class="color-dot" style="background:#fb8500;" onclick="setBrushColor('#fb8500', this)"></button>
+                <button type="button" class="color-dot" style="background:#ffd166;" onclick="setBrushColor('#ffd166', this)"></button>
+                <button type="button" class="color-dot" style="background:#40916c;" onclick="setBrushColor('#40916c', this)"></button>
+                <button type="button" class="color-dot" style="background:#00b4d8;" onclick="setBrushColor('#00b4d8', this)"></button>
+                <button type="button" class="color-dot" style="background:#9d4edd;" onclick="setBrushColor('#9d4edd', this)"></button>
+                <input type="color" id="sym-custom-color" value="#000000" title="Color personalitzat" style="width:34px; height:34px; border:3px solid #000; cursor:pointer;" onchange="setBrushColor(this.value)">
+            </div>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label">Gruix: <span id="sym-size-val">5</span> px</span>
+            <input type="range" id="sym-size" min="2" max="24" value="5" style="width:100%; accent-color:#000;" oninput="document.getElementById('sym-size-val').textContent=this.value">
+            <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="sym-guides" checked onchange="redrawAll()"> Mostrar eixos guia
+            </label>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-file-alt"></i> Fitxes a Mitges (Mestre)</span>
+            <p style="font-size:0.85rem; margin:0 0 10px 0;">Carrega una meitat per imprimir i completar en paper:</p>
+            <div class="mode-grid">
+                <button type="button" class="mode-btn" onclick="loadHalfTemplate('papallona')">Papallona</button>
+                <button type="button" class="mode-btn" onclick="loadHalfTemplate('estrella')">Estrella</button>
+                <button type="button" class="mode-btn" onclick="loadHalfTemplate('robot')">Robot</button>
+                <button type="button" class="mode-btn" onclick="loadHalfTemplate('casa')">Castell</button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="canvas-stage">
+        <canvas id="sym-canvas" width="600" height="600"></canvas>
+        <div class="action-row no-print">
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="undoStroke()">
+                <i class="fas fa-undo"></i> Desfer
+            </button>
+            <button type="button" class="btn-brutal" style="background:#ffb3c6;" onclick="clearCanvas()">
+                <i class="fas fa-trash"></i> Netejar Pissarra
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var canvas = document.getElementById('sym-canvas');
+    var ctx = canvas.getContext('2d');
+    var symMode = 'vertical';
+    var brushColor = '#000000';
+    var drawing = false;
+    var strokes = [];
+    var currentStroke = null;
+    var activeTemplate = null;
+
+    function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function drawGuides() {
+        if (!document.getElementById('sym-guides').checked) return;
+        var cx = canvas.width / 2, cy = canvas.height / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+
+        if (symMode === 'vertical' || symMode === 'quad' || activeTemplate) {
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height); ctx.stroke();
+        }
+        if (symMode === 'horizontal' || symMode === 'quad') {
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy); ctx.stroke();
+        }
+        if (symMode.indexOf('mandala') === 0) {
+            var slices = parseInt(symMode.replace('mandala', ''), 10);
+            for (var i = 0; i < slices; i++) {
+                var a = (i * Math.PI * 2) / slices;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(a) * cx, cy + Math.sin(a) * cy);
+                ctx.stroke();
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawTemplate() {
+        if (!activeTemplate) return;
+        var cx = canvas.width / 2;
+        ctx.save();
+        // Quadrícula suau per ajudar a copiar la simetria en paper
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.lineWidth = 1;
+        for (var g = 0; g <= canvas.width; g += 30) {
+            ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(canvas.width, g); ctx.stroke();
+        }
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        if (activeTemplate === 'papallona') {
+            ctx.moveTo(cx, 120); ctx.bezierCurveTo(180, 60, 70, 180, 120, 290);
+            ctx.bezierCurveTo(160, 330, 220, 310, cx, 300);
+            ctx.moveTo(cx, 300); ctx.bezierCurveTo(140, 330, 100, 470, 200, 490);
+            ctx.bezierCurveTo(250, 500, 280, 420, cx, 410);
+            ctx.moveTo(cx - 12, 140); ctx.quadraticCurveTo(250, 70, 220, 50);
+        } else if (activeTemplate === 'estrella') {
+            var pts = [[cx, 60], [240, 210], [80, 220], [205, 320], [160, 480], [cx, 390]];
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        } else if (activeTemplate === 'robot') {
+            ctx.moveTo(cx, 90); ctx.lineTo(210, 90); ctx.lineTo(210, 210); ctx.lineTo(cx, 210);
+            ctx.moveTo(210, 150); ctx.lineTo(175, 150); ctx.lineTo(175, 120);
+            ctx.moveTo(cx, 240); ctx.lineTo(150, 240); ctx.lineTo(150, 420); ctx.lineTo(cx, 420);
+            ctx.moveTo(150, 270); ctx.lineTo(90, 330); ctx.lineTo(115, 355); ctx.lineTo(150, 320);
+            ctx.moveTo(220, 420); ctx.lineTo(220, 510); ctx.lineTo(170, 510);
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(255, 145, 16, 0, Math.PI * 2);
+        } else if (activeTemplate === 'casa') {
+            ctx.moveTo(cx, 90); ctx.lineTo(210, 180); ctx.lineTo(210, 260); ctx.lineTo(150, 260);
+            ctx.lineTo(150, 220); ctx.lineTo(110, 220); ctx.lineTo(110, 510); ctx.lineTo(cx, 510);
+            ctx.moveTo(cx, 390); ctx.lineTo(240, 390); ctx.lineTo(240, 510);
+            ctx.stroke();
+            ctx.strokeRect(150, 310, 45, 65);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function renderStroke(st) {
+        if (!st || st.points.length < 2) return;
+        var cx = canvas.width / 2, cy = canvas.height / 2;
+        ctx.save();
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        function drawPath(transformFn) {
+            ctx.beginPath();
+            var p0 = transformFn(st.points[0]);
+            ctx.moveTo(p0.x, p0.y);
+            for (var i = 1; i < st.points.length; i++) {
+                var p = transformFn(st.points[i]);
+                ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+        }
+
+        if (st.mode === 'vertical') {
+            drawPath(function (p) { return p; });
+            drawPath(function (p) { return { x: canvas.width - p.x, y: p.y }; });
+        } else if (st.mode === 'horizontal') {
+            drawPath(function (p) { return p; });
+            drawPath(function (p) { return { x: p.x, y: canvas.height - p.y }; });
+        } else if (st.mode === 'quad') {
+            drawPath(function (p) { return p; });
+            drawPath(function (p) { return { x: canvas.width - p.x, y: p.y }; });
+            drawPath(function (p) { return { x: p.x, y: canvas.height - p.y }; });
+            drawPath(function (p) { return { x: canvas.width - p.x, y: canvas.height - p.y }; });
+        } else if (st.mode.indexOf('mandala') === 0) {
+            var slices = parseInt(st.mode.replace('mandala', ''), 10);
+            for (var s = 0; s < slices; s++) {
+                var ang = (s * Math.PI * 2) / slices;
+                var cos = Math.cos(ang), sin = Math.sin(ang);
+                drawPath(function (p) {
+                    var dx = p.x - cx, dy = p.y - cy;
+                    return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+                });
+                drawPath(function (p) {
+                    var dx = -(p.x - cx), dy = p.y - cy;
+                    return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+                });
+            }
+        }
+        ctx.restore();
+    }
+
+    window.redrawAll = function () {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawTemplate();
+        drawGuides();
+        strokes.forEach(renderStroke);
+        if (currentStroke) renderStroke(currentStroke);
+    };
+
+    function startDraw(e) {
+        e.preventDefault();
+        drawing = true;
+        currentStroke = {
+            mode: symMode,
+            color: brushColor,
+            size: +document.getElementById('sym-size').value,
+            points: [getPos(e)]
+        };
+    }
+
+    function moveDraw(e) {
+        if (!drawing || !currentStroke) return;
+        e.preventDefault();
+        currentStroke.points.push(getPos(e));
+        redrawAll();
+    }
+
+    function endDraw() {
+        if (!drawing) return;
+        drawing = false;
+        if (currentStroke && currentStroke.points.length > 1) {
+            strokes.push(currentStroke);
+        }
+        currentStroke = null;
+        redrawAll();
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    window.setSymMode = function (mode, btn) {
+        symMode = mode;
+        activeTemplate = null;
+        document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+        redrawAll();
+    };
+
+    window.setBrushColor = function (c, btn) {
+        brushColor = c;
+        document.querySelectorAll('.color-dot').forEach(function (d) { d.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+    };
+
+    window.loadHalfTemplate = function (name) {
+        strokes = [];
+        symMode = 'vertical';
+        activeTemplate = name;
+        redrawAll();
+    };
+
+    window.undoStroke = function () {
+        strokes.pop();
+        redrawAll();
+    };
+
+    window.clearCanvas = function () {
+        strokes = [];
+        activeTemplate = null;
+        redrawAll();
+    };
+
+    window.downloadSymmetry = function () {
+        var link = document.createElement('a');
+        link.download = 'simetria-jo-recursos.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    };
+
+    redrawAll();
+})();
+</script>

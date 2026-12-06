@@ -39,6 +39,11 @@
 
         // Art
         'art.html': 'art.html',
+        'laboratoricolor.html': 'art.html',
+        'simetria.html': 'art.html',
+        'pixelart.html': 'art.html',
+        'repteart.html': 'art.html',
+        'estilsart.html': 'art.html',
 
         // Jocs
         'jocs.html': 'jocs.html',

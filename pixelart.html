@@ -1,0 +1,548 @@
+---
+layout: default
+title: Jo Recursos - Taller de Pixel Art
+---
+
+<style>
+    .art-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .pixel-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 28px;
+        align-items: start;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) {
+        .pixel-layout { grid-template-columns: 1fr; }
+    }
+
+    .pixel-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        padding: 22px;
+    }
+
+    .tool-section {
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+        border-bottom: 3px dashed #000000;
+    }
+
+    .tool-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .tool-label {
+        display: block;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+    }
+
+    .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .mini-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 7px 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .mini-btn.active {
+        background: #ffd166;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000000;
+    }
+
+    .palette-dots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .swatch-btn {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #000000;
+        box-shadow: 2px 2px 0px #000000;
+        cursor: pointer;
+    }
+
+    .swatch-btn.active {
+        transform: scale(1.15);
+        outline: 3px solid #ef476f;
+    }
+
+    .board-stage {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .pixel-grid-wrapper {
+        display: inline-grid;
+        border: 4px solid #000000;
+        background: #ffffff;
+        user-select: none;
+        touch-action: none;
+        max-width: 100%;
+    }
+
+    .px-cell {
+        width: var(--cell-size, 28px);
+        height: var(--cell-size, 28px);
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .px-cell.no-grid { border-color: transparent; }
+
+    .px-header-cell {
+        width: var(--cell-size, 28px);
+        height: var(--cell-size, 28px);
+        background: #ffd166;
+        border: 1px solid #000000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        font-weight: 900;
+        box-sizing: border-box;
+    }
+
+    .legend-box {
+        margin-top: 20px;
+        width: 100%;
+        border: 4px solid #000000;
+        padding: 14px;
+        background: #fdfdfd;
+        display: none;
+    }
+
+    .legend-box.visible { display: block; }
+
+    .legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 3px solid #000000;
+        padding: 5px 10px;
+        background: #ffffff;
+        font-weight: 900;
+        font-size: 0.9rem;
+    }
+
+    .legend-swatch {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #000000;
+        display: inline-block;
+    }
+
+    .print-title { display: none; }
+
+    @media print {
+        .no-print { display: none !important; }
+        .pixel-layout { display: block; }
+        .board-stage { border: none; box-shadow: none; padding: 0; }
+        .print-title { display: block; text-align: center; margin-bottom: 14px; font-weight: 900; text-transform: uppercase; }
+    }
+</style>
+
+<div class="art-app-bar no-print">
+    <a href="art.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Art
+    </a>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-brutal" onclick="exportPixelPng()">
+            <i class="fas fa-download"></i> Descarregar PNG
+        </button>
+        <button type="button" class="btn-brutal btn-brutal-secondary" onclick="printNumberSheet()">
+            <i class="fas fa-print"></i> Imprimir Fitxa
+        </button>
+    </div>
+</div>
+
+<div class="hero-brutal hero-blue no-print" style="margin-bottom: 36px; padding: 36px 32px;">
+    <h1><i class="fas fa-th"></i> Taller de Pixel Art</h1>
+    <p class="subtitle">
+        Dibuixa per coordenades, experimenta amb la quadrícula o crea fitxes de "Pinta per Números" per a classe.
+    </p>
+</div>
+
+<div class="print-title">
+    <h2>Taller de Pixel Art — Nom: _________________________</h2>
+</div>
+
+<div class="pixel-layout">
+    <aside class="pixel-panel no-print">
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-expand"></i> Mida de la Quadrícula</span>
+            <div class="btn-row">
+                <button type="button" class="mini-btn" onclick="initGrid(8, this)">8×8</button>
+                <button type="button" class="mini-btn active" onclick="initGrid(12, this)">12×12</button>
+                <button type="button" class="mini-btn" onclick="initGrid(16, this)">16×16</button>
+                <button type="button" class="mini-btn" onclick="initGrid(24, this)">24×24</button>
+            </div>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-tools"></i> Eina</span>
+            <div class="btn-row">
+                <button type="button" class="mini-btn active" id="tool-pen" onclick="setTool('pen', this)"><i class="fas fa-pen"></i> Pinzell</button>
+                <button type="button" class="mini-btn" id="tool-bucket" onclick="setTool('bucket', this)"><i class="fas fa-fill-drip"></i> Galleda</button>
+                <button type="button" class="mini-btn" id="tool-eraser" onclick="setTool('eraser', this)"><i class="fas fa-eraser"></i> Goma</button>
+            </div>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-palette"></i> Colors</span>
+            <div class="palette-dots">
+                <button type="button" class="swatch-btn active" style="background:#000000;" onclick="setColor('#000000', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#ef476f;" onclick="setColor('#ef476f', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#fb8500;" onclick="setColor('#fb8500', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#ffd166;" onclick="setColor('#ffd166', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#40916c;" onclick="setColor('#40916c', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#00b4d8;" onclick="setColor('#00b4d8', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#118ab2;" onclick="setColor('#118ab2', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#9d4edd;" onclick="setColor('#9d4edd', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#8d5524;" onclick="setColor('#8d5524', this)"></button>
+                <button type="button" class="swatch-btn" style="background:#ffffff;" onclick="setColor('#ffffff', this)"></button>
+                <input type="color" id="px-custom-color" value="#ef476f" title="Color personalitzat" style="width:34px; height:34px; border:3px solid #000; cursor:pointer;" onchange="setColor(this.value)">
+            </div>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-eye"></i> Opcions d'Aula</span>
+            <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="px-coords" checked onchange="renderGrid()"> Mostrar coordenades (A1, B2...)
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="px-lines" checked onchange="renderGrid()"> Línies de quadrícula
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="px-numbers" onchange="renderGrid()"> Mode Fitxa per Números
+            </label>
+        </div>
+
+        <div class="tool-section">
+            <span class="tool-label"><i class="fas fa-magic"></i> Plantilles d'Exemple</span>
+            <div class="btn-row">
+                <button type="button" class="mini-btn" onclick="loadPreset('cor')">Cor</button>
+                <button type="button" class="mini-btn" onclick="loadPreset('flor')">Flor</button>
+                <button type="button" class="mini-btn" onclick="loadPreset('coet')">Coet</button>
+                <button type="button" class="mini-btn" style="background:#ffb3c6;" onclick="clearPixels()">Netejar</button>
+            </div>
+        </div>
+    </aside>
+
+    <div class="board-stage">
+        <div id="pixel-grid" class="pixel-grid-wrapper"></div>
+        <div id="number-legend" class="legend-box">
+            <strong style="text-transform:uppercase;"><i class="fas fa-key"></i> Codi de Colors (Pinta cada número del seu color):</strong>
+            <div id="legend-items" class="legend-items"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var gridSize = 12;
+    var pixels = [];
+    var currentColor = '#000000';
+    var currentTool = 'pen';
+    var isMouseDown = false;
+
+    window.addEventListener('mouseup', function () { isMouseDown = false; });
+
+    function getCellPx(n) {
+        if (n <= 8) return 44;
+        if (n <= 12) return 34;
+        if (n <= 16) return 28;
+        return 20;
+    }
+
+    function computeColorMap() {
+        var map = {};
+        var list = [];
+        pixels.forEach(function (c) {
+            if (c && !map[c]) {
+                list.push(c);
+                map[c] = list.length;
+            }
+        });
+        return { map: map, list: list };
+    }
+
+    function floodFill(startIdx, targetColor, replacementColor) {
+        if (targetColor === replacementColor) return;
+        var queue = [startIdx];
+        var visited = {};
+        while (queue.length > 0) {
+            var idx = queue.shift();
+            if (visited[idx]) continue;
+            visited[idx] = true;
+            if (pixels[idx] !== targetColor) continue;
+            pixels[idx] = replacementColor;
+            var r = Math.floor(idx / gridSize);
+            var c = idx % gridSize;
+            if (r > 0) queue.push((r - 1) * gridSize + c);
+            if (r < gridSize - 1) queue.push((r + 1) * gridSize + c);
+            if (c > 0) queue.push(r * gridSize + (c - 1));
+            if (c < gridSize - 1) queue.push(r * gridSize + (c + 1));
+        }
+    }
+
+    function applyTool(idx) {
+        if (currentTool === 'pen') {
+            pixels[idx] = currentColor;
+        } else if (currentTool === 'eraser') {
+            pixels[idx] = '';
+        } else if (currentTool === 'bucket') {
+            floodFill(idx, pixels[idx], currentColor);
+        }
+        renderGrid();
+    }
+
+    window.renderGrid = function () {
+        var container = document.getElementById('pixel-grid');
+        var showCoords = document.getElementById('px-coords').checked;
+        var showLines = document.getElementById('px-lines').checked;
+        var numberMode = document.getElementById('px-numbers').checked;
+        var cellSize = getCellPx(gridSize);
+        var cols = showCoords ? gridSize + 1 : gridSize;
+
+        container.style.setProperty('--cell-size', cellSize + 'px');
+        container.style.gridTemplateColumns = 'repeat(' + cols + ', ' + cellSize + 'px)';
+        container.innerHTML = '';
+
+        var colorInfo = computeColorMap();
+
+        if (showCoords) {
+            var corner = document.createElement('div');
+            corner.className = 'px-header-cell';
+            corner.textContent = '';
+            container.appendChild(corner);
+            for (var c = 0; c < gridSize; c++) {
+                var ch = document.createElement('div');
+                ch.className = 'px-header-cell';
+                ch.textContent = String.fromCharCode(65 + c);
+                container.appendChild(ch);
+            }
+        }
+
+        for (var r = 0; r < gridSize; r++) {
+            if (showCoords) {
+                var rh = document.createElement('div');
+                rh.className = 'px-header-cell';
+                rh.textContent = r + 1;
+                container.appendChild(rh);
+            }
+            for (var col = 0; col < gridSize; col++) {
+                (function (idx) {
+                    var cell = document.createElement('div');
+                    cell.className = 'px-cell' + (showLines ? '' : ' no-grid');
+                    var val = pixels[idx];
+                    if (numberMode) {
+                        cell.style.backgroundColor = '#ffffff';
+                        cell.style.color = '#000000';
+                        cell.textContent = val ? colorInfo.map[val] : '';
+                    } else {
+                        cell.style.backgroundColor = val || '#ffffff';
+                        cell.textContent = '';
+                    }
+                    cell.addEventListener('mousedown', function (e) {
+                        e.preventDefault();
+                        isMouseDown = true;
+                        applyTool(idx);
+                    });
+                    cell.addEventListener('mouseenter', function () {
+                        if (isMouseDown && currentTool !== 'bucket') {
+                            applyTool(idx);
+                        }
+                    });
+                    container.appendChild(cell);
+                })(r * gridSize + col);
+            }
+        }
+
+        var legendBox = document.getElementById('number-legend');
+        var legendItems = document.getElementById('legend-items');
+        if (numberMode && colorInfo.list.length > 0) {
+            legendBox.classList.add('visible');
+            legendItems.innerHTML = '';
+            colorInfo.list.forEach(function (hex, i) {
+                var item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = '<span>' + (i + 1) + ' =</span><span class="legend-swatch" style="background:' + hex + '"></span><span>' + hex + '</span>';
+                legendItems.appendChild(item);
+            });
+        } else {
+            legendBox.classList.remove('visible');
+        }
+    };
+
+    window.initGrid = function (size, btn) {
+        gridSize = size;
+        pixels = new Array(size * size).fill('');
+        if (btn) {
+            btn.parentNode.querySelectorAll('.mini-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+        }
+        renderGrid();
+    };
+
+    window.setTool = function (tool, btn) {
+        currentTool = tool;
+        ['tool-pen', 'tool-bucket', 'tool-eraser'].forEach(function (id) {
+            document.getElementById(id).classList.remove('active');
+        });
+        if (btn) btn.classList.add('active');
+    };
+
+    window.setColor = function (hex, btn) {
+        currentColor = hex;
+        currentTool = 'pen';
+        ['tool-pen', 'tool-bucket', 'tool-eraser'].forEach(function (id) {
+            document.getElementById(id).classList.remove('active');
+        });
+        document.getElementById('tool-pen').classList.add('active');
+        document.querySelectorAll('.swatch-btn').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+    };
+
+    window.clearPixels = function () {
+        pixels = new Array(gridSize * gridSize).fill('');
+        renderGrid();
+    };
+
+    window.loadPreset = function (name) {
+        gridSize = 12;
+        pixels = new Array(144).fill('');
+        var patterns = {
+            cor: [
+                '............',
+                '..rr....rr..',
+                '.rrrr..rrrr.',
+                'rrrrr..rrrrr',
+                'rrrrrrrrrrrr',
+                'rrrrrrrrrrrr',
+                '.rrrrrrrrrr.',
+                '..rrrrrrrr..',
+                '...rrrrrr...',
+                '....rrrr....',
+                '.....rr.....',
+                '............'
+            ],
+            flor: [
+                '....yyyy....',
+                '...yyyyyy...',
+                '..yyoooooy..',
+                '..yyoooooy..',
+                '...yyyyyy...',
+                '....yyyy....',
+                '.....gg.....',
+                '...g.gg.g...',
+                '....gggg....',
+                '.....gg.....',
+                '....gggg....',
+                '............'
+            ],
+            coet: [
+                '.....rr.....',
+                '....rrrr....',
+                '...rrrrrr...',
+                '...bbbbbb...',
+                '...bbwwbb...',
+                '...bbwwbb...',
+                '...bbbbbb...',
+                '..rbbbbbbr..',
+                '.rrbbbbbbrr.',
+                '.r..oooo..r.',
+                '....yyyy....',
+                '.....yy.....'
+            ]
+        };
+        var cmap = { r: '#ef476f', y: '#ffd166', o: '#fb8500', g: '#40916c', b: '#00b4d8', w: '#ffffff' };
+        var pat = patterns[name];
+        for (var r = 0; r < 12; r++) {
+            for (var c = 0; c < 12; c++) {
+                var ch = pat[r][c];
+                if (cmap[ch]) pixels[r * 12 + c] = cmap[ch];
+            }
+        }
+        renderGrid();
+    };
+
+    window.exportPixelPng = function () {
+        var scale = 32;
+        var c = document.createElement('canvas');
+        c.width = gridSize * scale;
+        c.height = gridSize * scale;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        for (var r = 0; r < gridSize; r++) {
+            for (var col = 0; col < gridSize; col++) {
+                var val = pixels[r * gridSize + col];
+                if (val) {
+                    ctx.fillStyle = val;
+                    ctx.fillRect(col * scale, r * scale, scale, scale);
+                }
+            }
+        }
+        var link = document.createElement('a');
+        link.download = 'pixel-art-jo-recursos.png';
+        link.href = c.toDataURL('image/png');
+        link.click();
+    };
+
+    window.printNumberSheet = function () {
+        document.getElementById('px-numbers').checked = true;
+        renderGrid();
+        window.print();
+    };
+
+    loadPreset('cor');
+})();
+</script>

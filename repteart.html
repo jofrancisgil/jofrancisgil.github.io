@@ -1,0 +1,409 @@
+---
+layout: default
+title: Jo Recursos - Dau Artístic
+---
+
+<style>
+    .art-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .dice-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 850px) {
+        .dice-cards { grid-template-columns: 1fr; }
+    }
+
+    .dice-card {
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        padding: 24px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 230px;
+        transition: transform 0.15s ease;
+    }
+
+    .dice-card.rolling {
+        transform: rotate(-2deg) scale(0.98);
+    }
+
+    .dice-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid #000000;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+    }
+
+    .dice-tag {
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 1rem;
+    }
+
+    .lock-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 2px 2px 0px #000000;
+        padding: 5px 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .lock-btn.locked {
+        background: #000000;
+        color: #ffd166;
+    }
+
+    .dice-value {
+        font-size: 1.55rem;
+        font-weight: 900;
+        line-height: 1.25;
+        margin: 10px 0 18px 0;
+        text-transform: uppercase;
+    }
+
+    .dice-summary {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 26px;
+        margin-bottom: 34px;
+        text-align: center;
+    }
+
+    .dice-summary p {
+        font-size: 1.35rem;
+        font-weight: 900;
+        margin: 0 0 20px 0;
+        line-height: 1.45;
+    }
+
+    .timer-box {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        padding: 24px;
+        margin-bottom: 34px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .timer-display {
+        font-size: 3rem;
+        font-weight: 900;
+        background: #ffd166;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 24px;
+        min-width: 190px;
+        text-align: center;
+    }
+
+    .saved-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 18px;
+        margin-top: 16px;
+    }
+
+    .saved-card {
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 5px 5px 0px #000000;
+        padding: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    @media print {
+        .no-print { display: none !important; }
+        .dice-card, .dice-summary, .saved-card { box-shadow: none; }
+    }
+</style>
+
+<div class="art-app-bar no-print">
+    <a href="art.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Art
+    </a>
+    <button type="button" class="btn-brutal btn-brutal-secondary" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir Targetes de Repte
+    </button>
+</div>
+
+<div class="hero-brutal hero-orange no-print" style="margin-bottom: 36px; padding: 36px 32px;">
+    <h1><i class="fas fa-dice"></i> Dau Artístic</h1>
+    <p class="subtitle">
+        Combina tècnica, tema i restricció creativa per vèncer el full en blanc i dinamitzar les sessions de plàstica.
+    </p>
+</div>
+
+<div class="dice-cards">
+    <div id="card-tech" class="dice-card color-pink">
+        <div class="dice-card-top">
+            <span class="dice-tag"><i class="fas fa-paint-brush"></i> 1. Tècnica</span>
+            <button type="button" class="lock-btn no-print" id="lock-tech" onclick="toggleLock('tech')" title="Bloquejar targeta">
+                <i class="fas fa-lock-open"></i>
+            </button>
+        </div>
+        <div id="val-tech" class="dice-value">Aquarel·la</div>
+        <button type="button" class="btn-brutal btn-brutal-secondary no-print" style="align-self:flex-start; padding:8px 14px; font-size:0.85rem;" onclick="rollOne('tech')">
+            <i class="fas fa-redo"></i> Canviar
+        </button>
+    </div>
+
+    <div id="card-theme" class="dice-card color-blue">
+        <div class="dice-card-top">
+            <span class="dice-tag"><i class="fas fa-lightbulb"></i> 2. Tema</span>
+            <button type="button" class="lock-btn no-print" id="lock-theme" onclick="toggleLock('theme')" title="Bloquejar targeta">
+                <i class="fas fa-lock-open"></i>
+            </button>
+        </div>
+        <div id="val-theme" class="dice-value">Un bosc submarí</div>
+        <button type="button" class="btn-brutal btn-brutal-secondary no-print" style="align-self:flex-start; padding:8px 14px; font-size:0.85rem;" onclick="rollOne('theme')">
+            <i class="fas fa-redo"></i> Canviar
+        </button>
+    </div>
+
+    <div id="card-rule" class="dice-card color-green">
+        <div class="dice-card-top">
+            <span class="dice-tag"><i class="fas fa-bolt"></i> 3. Restricció</span>
+            <button type="button" class="lock-btn no-print" id="lock-rule" onclick="toggleLock('rule')" title="Bloquejar targeta">
+                <i class="fas fa-lock-open"></i>
+            </button>
+        </div>
+        <div id="val-rule" class="dice-value">Només colors freds</div>
+        <button type="button" class="btn-brutal btn-brutal-secondary no-print" style="align-self:flex-start; padding:8px 14px; font-size:0.85rem;" onclick="rollOne('rule')">
+            <i class="fas fa-redo"></i> Canviar
+        </button>
+    </div>
+</div>
+
+<div class="dice-summary">
+    <p id="prompt-sentence"></p>
+    <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
+        <button type="button" class="btn-brutal" style="font-size:1.15rem;" onclick="rollAll()">
+            <i class="fas fa-dice"></i> Tirar els Daus!
+        </button>
+        <button type="button" class="btn-brutal btn-brutal-secondary" onclick="savePrompt()">
+            <i class="fas fa-bookmark"></i> Guardar per a Racons
+        </button>
+    </div>
+</div>
+
+<div class="timer-box no-print">
+    <div>
+        <h3 style="margin:0 0 8px 0; text-transform:uppercase; font-weight:900;">
+            <i class="fas fa-stopwatch"></i> Temporitzador d'Aula
+        </h3>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="lock-btn" onclick="setTimerMinutes(5)">5 min</button>
+            <button type="button" class="lock-btn" onclick="setTimerMinutes(10)">10 min</button>
+            <button type="button" class="lock-btn" onclick="setTimerMinutes(15)">15 min</button>
+            <button type="button" class="lock-btn" onclick="setTimerMinutes(20)">20 min</button>
+            <button type="button" class="lock-btn" onclick="setTimerMinutes(30)">30 min</button>
+        </div>
+    </div>
+    <div id="timer-display" class="timer-display">10:00</div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-brutal" id="timer-toggle" onclick="toggleTimer()">
+            <i class="fas fa-play"></i> Inicia
+        </button>
+        <button type="button" class="btn-brutal btn-brutal-secondary" onclick="resetTimer()">
+            <i class="fas fa-undo"></i> Reinicia
+        </button>
+    </div>
+</div>
+
+<div id="saved-wrapper" style="display:none; margin-bottom:40px;">
+    <h2 class="title-brutal" style="font-size:1.5em; background:#118ab2;"><i class="fas fa-layer-group"></i> Targetes Guardades</h2>
+    <div id="saved-list" class="saved-list"></div>
+</div>
+
+<script>
+(function () {
+    var DATA = {
+        tech: [
+            'Llapis de colors',
+            'Retoladors gruixuts',
+            'Aquarel·la',
+            'Collage amb paper retallat',
+            'Només llapis de grafit i ombres',
+            'Ceres toves / pastels',
+            'Tinta o bolígraf negre',
+            'Puntillisme amb retoladors',
+            'Dibuix geomètric amb regle'
+        ],
+        theme: [
+            'Un bosc submarí',
+            'Una ciutat flotant als núvols',
+            'Un robot jardiner',
+            'Un animal inventat barrejant-ne dos',
+            'Un planeta desconegut',
+            'Una casa dins d\'un arbre gegant',
+            'Un mercat màgic de nit',
+            'Un instrument musical fantàstic',
+            'Un vehicle del futur',
+            'Un monstre simpàtic cuinant',
+            'Un paisatge vist des d\'una formiga'
+        ],
+        rule: [
+            'Fent servir només colors freds',
+            'Fent servir només colors càlids',
+            'Només amb línies rectes',
+            'Sense aixecar el llapis del paper',
+            'Utilitzant màxim 3 colors',
+            'Amb un personatge amagat en un racó',
+            'Dividint el full en 4 vinyetes',
+            'Fent que tot sigui simètric',
+            'Omplint el fons amb patrons repetits',
+            'En blanc, negre i un sol color cridaner'
+        ]
+    };
+
+    var locks = { tech: false, theme: false, rule: false };
+    var current = { tech: DATA.tech[2], theme: DATA.theme[0], rule: DATA.rule[0] };
+    var savedPrompts = [];
+
+    function pickRandom(arr, prev) {
+        var candidate = arr[Math.floor(Math.random() * arr.length)];
+        if (arr.length > 1 && candidate === prev) {
+            return pickRandom(arr, prev);
+        }
+        return candidate;
+    }
+
+    function updatePromptUI() {
+        document.getElementById('val-tech').textContent = current.tech;
+        document.getElementById('val-theme').textContent = current.theme;
+        document.getElementById('val-rule').textContent = current.rule;
+        document.getElementById('prompt-sentence').textContent =
+            'REPTE: Crea "' + current.theme + '" amb ' + current.tech.toLowerCase() + ', ' + current.rule.toLowerCase() + '.';
+    }
+
+    function animateCard(key) {
+        var el = document.getElementById('card-' + key);
+        el.classList.add('rolling');
+        setTimeout(function () { el.classList.remove('rolling'); }, 180);
+    }
+
+    window.toggleLock = function (key) {
+        locks[key] = !locks[key];
+        var btn = document.getElementById('lock-' + key);
+        btn.classList.toggle('locked', locks[key]);
+        btn.innerHTML = locks[key] ? '<i class="fas fa-lock"></i>' : '<i class="fas fa-lock-open"></i>';
+    };
+
+    window.rollOne = function (key) {
+        if (locks[key]) return;
+        current[key] = pickRandom(DATA[key], current[key]);
+        animateCard(key);
+        updatePromptUI();
+    };
+
+    window.rollAll = function () {
+        ['tech', 'theme', 'rule'].forEach(function (k) {
+            if (!locks[k]) {
+                current[k] = pickRandom(DATA[k], current[k]);
+                animateCard(k);
+            }
+        });
+        updatePromptUI();
+    };
+
+    window.savePrompt = function () {
+        var text = 'TÈCNICA: ' + current.tech + ' | TEMA: ' + current.theme + ' | RESTRICCIÓ: ' + current.rule;
+        savedPrompts.push(text);
+        var wrap = document.getElementById('saved-wrapper');
+        wrap.style.display = 'block';
+        var list = document.getElementById('saved-list');
+        var card = document.createElement('div');
+        card.className = 'saved-card';
+        card.innerHTML = '<div style="font-size:0.85rem; color:#ef476f; font-weight:900; margin-bottom:6px;">REPTE #' + savedPrompts.length + '</div>' + text;
+        list.appendChild(card);
+    };
+
+    // --- TEMPORITZADOR ---
+    var initialSeconds = 600;
+    var remainingSeconds = 600;
+    var timerInterval = null;
+
+    function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function playChime() {
+        try {
+            var ac = new (window.AudioContext || window.webkitAudioContext)();
+            var osc = ac.createOscillator();
+            var gain = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, ac.currentTime);
+            osc.frequency.setValueAtTime(659.25, ac.currentTime + 0.2);
+            osc.frequency.setValueAtTime(783.99, ac.currentTime + 0.4);
+            gain.gain.setValueAtTime(0.25, ac.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.9);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start();
+            osc.stop(ac.currentTime + 0.9);
+        } catch (e) {}
+    }
+
+    window.setTimerMinutes = function (mins) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        initialSeconds = mins * 60;
+        remainingSeconds = initialSeconds;
+        document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+        document.getElementById('timer-toggle').innerHTML = '<i class="fas fa-play"></i> Inicia';
+    };
+
+    window.toggleTimer = function () {
+        var btn = document.getElementById('timer-toggle');
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.innerHTML = '<i class="fas fa-play"></i> Continua';
+        } else {
+            if (remainingSeconds <= 0) remainingSeconds = initialSeconds;
+            btn.innerHTML = '<i class="fas fa-pause"></i> Pausa';
+            timerInterval = setInterval(function () {
+                remainingSeconds--;
+                document.getElementById('timer-display').textContent = formatTime(Math.max(0, remainingSeconds));
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    btn.innerHTML = '<i class="fas fa-play"></i> Inicia';
+                    playChime();
+                }
+            }, 1000);
+        }
+    };
+
+    window.resetTimer = function () {
+        setTimerMinutes(initialSeconds / 60);
+    };
+
+    updatePromptUI();
+})();
+</script>

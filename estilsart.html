@@ -1,0 +1,555 @@
+---
+layout: default
+title: Jo Recursos - Inspira't en Artistes
+---
+
+<style>
+    .art-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .artist-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+    }
+
+    .artist-btn {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 18px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .artist-btn.active {
+        background: #ffd166;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .composer-grid {
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 28px;
+        align-items: start;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) {
+        .composer-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-card {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        padding: 22px;
+    }
+
+    .movement-badge {
+        display: inline-block;
+        background: #000000;
+        color: #ffd166;
+        padding: 4px 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+    }
+
+    .artist-traits {
+        padding-left: 18px;
+        margin: 12px 0 18px 0;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .stamp-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .stamp-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 7px 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .stamp-btn.active {
+        background: #a2d2ff;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000000;
+    }
+
+    .canvas-card {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #artist-canvas {
+        border: 5px solid #000000;
+        width: 100%;
+        max-width: 620px;
+        aspect-ratio: 4 / 3;
+        background: #ffffff;
+        cursor: crosshair;
+        display: block;
+    }
+
+    .canvas-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+        justify-content: center;
+    }
+
+    @media print {
+        .no-print { display: none !important; }
+        .composer-grid { grid-template-columns: 1fr; }
+        .info-card, .canvas-card { box-shadow: none; }
+    }
+</style>
+
+<div class="art-app-bar no-print">
+    <a href="art.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Art
+    </a>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-brutal" onclick="downloadArt()">
+            <i class="fas fa-download"></i> Descarregar Obra PNG
+        </button>
+        <button type="button" class="btn-brutal btn-brutal-secondary" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir Làmina i Fitxa
+        </button>
+    </div>
+</div>
+
+<div class="hero-brutal hero-pink no-print" style="margin-bottom: 36px; padding: 36px 32px;">
+    <h1><i class="fas fa-shapes"></i> Inspira't en Artistes</h1>
+    <p class="subtitle">
+        Descobreix com construeixen les seves obres Mondrian, Kandinsky, Miró, Picasso i Warhol, i crea la teva composició.
+    </p>
+</div>
+
+<div class="artist-tabs no-print" role="tablist">
+    <button type="button" class="artist-btn active" onclick="selectArtist('mondrian', this)">Mondrian</button>
+    <button type="button" class="artist-btn" onclick="selectArtist('kandinsky', this)">Kandinsky</button>
+    <button type="button" class="artist-btn" onclick="selectArtist('miro', this)">Joan Miró</button>
+    <button type="button" class="artist-btn" onclick="selectArtist('picasso', this)">Picasso</button>
+    <button type="button" class="artist-btn" onclick="selectArtist('warhol', this)">Warhol (Pop Art)</button>
+</div>
+
+<div class="composer-grid">
+    <aside class="info-card">
+        <span id="artist-movement" class="movement-badge">Neoplasticisme</span>
+        <h2 id="artist-name" style="margin:0 0 10px 0; text-transform:uppercase; font-weight:900;">Piet Mondrian</h2>
+        <p id="artist-bio" style="font-weight:700; line-height:1.45; margin:0 0 10px 0;"></p>
+        <ul id="artist-traits" class="artist-traits"></ul>
+
+        <div class="no-print" style="border-top:3px dashed #000; padding-top:14px;">
+            <strong style="text-transform:uppercase; font-size:0.9rem; display:block; margin-bottom:8px;">
+                <i class="fas fa-stamp"></i> Fes clic al llenç per afegir elements:
+            </strong>
+            <div id="stamp-buttons" class="stamp-row"></div>
+            <div style="margin-top:14px;">
+                <label style="font-weight:900; font-size:0.88rem; display:block; margin-bottom:6px;">
+                    Mida de l'element: <span id="el-size-val">70</span>
+                </label>
+                <input type="range" id="el-size" min="30" max="140" value="70" style="width:100%; accent-color:#000;" oninput="document.getElementById('el-size-val').textContent=this.value">
+            </div>
+        </div>
+    </aside>
+
+    <div class="canvas-card">
+        <canvas id="artist-canvas" width="640" height="480"></canvas>
+        <div class="canvas-actions no-print">
+            <button type="button" class="btn-brutal" onclick="generateInspiration()">
+                <i class="fas fa-magic"></i> Generar Obra d'Inspiració
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="undoElement()">
+                <i class="fas fa-undo"></i> Desfer
+            </button>
+            <button type="button" class="btn-brutal" style="background:#ffb3c6;" onclick="clearBoard()">
+                <i class="fas fa-trash"></i> Netejar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var ARTISTS = {
+        mondrian: {
+            name: 'Piet Mondrian',
+            movement: 'Neoplasticisme (1872–1944)',
+            bio: 'Va buscar l\'equilibri perfecte reduint la pintura a línies rectes negres i rectangles de colors primaris.',
+            traits: ['Només línies horitzontals i verticals', 'Colors primaris: vermell, groc i blau', 'Fons blanc amb vores negres gruixudes'],
+            bg: '#ffffff',
+            palette: ['#e63946', '#ffd166', '#1d3557', '#ffffff'],
+            stamps: [
+                { id: 'rect', label: 'Rectangle' },
+                { id: 'hline', label: 'Línia Horitz.' },
+                { id: 'vline', label: 'Línia Vert.' }
+            ]
+        },
+        kandinsky: {
+            name: 'Wassily Kandinsky',
+            movement: 'Abstracció Geomètrica (1866–1944)',
+            bio: 'Pioner de l\'art abstracte: connectava els colors i les formes geomètriques amb la música i les emocions.',
+            traits: ['Cercles concèntrics plens de color', 'Triangles, arcs i línies diagonals', 'Composicions dinàmiques i musicals'],
+            bg: '#faf3e0',
+            palette: ['#e63946', '#ffd166', '#118ab2', '#073b4c', '#9d4edd', '#fb8500'],
+            stamps: [
+                { id: 'concentric', label: 'Cercles' },
+                { id: 'triangle', label: 'Triangle' },
+                { id: 'diag', label: 'Diagonal' }
+            ]
+        },
+        miro: {
+            name: 'Joan Miró',
+            movement: 'Surrealisme (1893–1983)',
+            bio: 'Artista català que va crear un univers màgic i poètic ple d\'estrelles, ulls, llunes i traços negres lliures.',
+            traits: ['Estrelles negres de línies creuades', 'Cercles i taques de colors vius', 'Corbes orgàniques i ulls simbòlics'],
+            bg: '#fdf6e3',
+            palette: ['#e63946', '#ffd166', '#1d4ed8', '#16a34a', '#000000'],
+            stamps: [
+                { id: 'star', label: 'Estrella Miró' },
+                { id: 'eye', label: 'Ull Màgic' },
+                { id: 'blob', label: 'Taca Color' },
+                { id: 'curve', label: 'Corba Negra' }
+            ]
+        },
+        picasso: {
+            name: 'Pablo Picasso',
+            movement: 'Cubisme (1881–1973)',
+            bio: 'Va trencar la perspectiva clàssica mostrant un mateix objecte o rostre des de diversos punts de vista alhora.',
+            traits: ['Plans geomètrics superposats', 'Rostres fragmentats (perfil i frontal)', 'Contrast de colors terrosos i vius'],
+            bg: '#f4ede2',
+            palette: ['#e76f51', '#2a9d8f', '#e9c46a', '#264653', '#f4a261'],
+            stamps: [
+                { id: 'facet', label: 'Pla Cubista' },
+                { id: 'cubeye', label: 'Ull Cubista' },
+                { id: 'profile', label: 'Perfil' }
+            ]
+        },
+        warhol: {
+            name: 'Andy Warhol',
+            movement: 'Pop Art (1928–1987)',
+            bio: 'Va transformar objectes quotidians i retrats en icones repetides amb colors fluorescents d\'alt contrast.',
+            traits: ['Repetició en quadrícula de 4 panells', 'Colors neó i saturats', 'Icones pop (estrelles, llamps, cors)'],
+            bg: '#ffffff',
+            palette: ['#ff006e', '#ffbe0b', '#3a86ff', '#8338ec', '#06d6a0'],
+            stamps: [
+                { id: 'popstar', label: 'Estrella Pop' },
+                { id: 'popheart', label: 'Cor Pop' },
+                { id: 'popbolt', label: 'Llamp Pop' }
+            ]
+        }
+    };
+
+    var canvas = document.getElementById('artist-canvas');
+    var ctx = canvas.getContext('2d');
+    var currentArtist = 'mondrian';
+    var currentStamp = 'rect';
+    var history = [];
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function saveState() {
+        history.push(canvas.toDataURL());
+        if (history.length > 25) history.shift();
+    }
+
+    function drawStarMiro(x, y, r) {
+        ctx.save();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 4;
+        for (var i = 0; i < 4; i++) {
+            var a = (i * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r);
+            ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawStamp(stampId, x, y, size) {
+        var art = ARTISTS[currentArtist];
+        var color = pick(art.palette);
+        ctx.save();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#000000';
+
+        if (stampId === 'rect') {
+            var w = size * rand(1.1, 2.0), h = size * rand(0.9, 1.8);
+            ctx.fillStyle = color;
+            ctx.fillRect(x - w / 2, y - h / 2, w, h);
+            ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+        } else if (stampId === 'hline') {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, y - 5, canvas.width, 10);
+        } else if (stampId === 'vline') {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(x - 5, 0, 10, canvas.height);
+        } else if (stampId === 'concentric') {
+            for (var k = 3; k >= 1; k--) {
+                ctx.beginPath();
+                ctx.arc(x, y, (size * k) / 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = pick(art.palette);
+                ctx.fill();
+                ctx.stroke();
+            }
+        } else if (stampId === 'triangle') {
+            ctx.beginPath();
+            ctx.moveTo(x, y - size * 0.7);
+            ctx.lineTo(x - size * 0.65, y + size * 0.55);
+            ctx.lineTo(x + size * 0.65, y + size * 0.55);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.stroke();
+        } else if (stampId === 'diag') {
+            ctx.beginPath();
+            ctx.moveTo(x - size, y + size * 0.6);
+            ctx.lineTo(x + size, y - size * 0.6);
+            ctx.lineWidth = 6;
+            ctx.stroke();
+        } else if (stampId === 'star') {
+            drawStarMiro(x, y, size * 0.55);
+        } else if (stampId === 'eye') {
+            ctx.beginPath();
+            ctx.ellipse(x, y, size * 0.55, size * 0.32, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.16, 0, Math.PI * 2);
+            ctx.fillStyle = '#000000';
+            ctx.fill();
+        } else if (stampId === 'blob') {
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.45, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.stroke();
+        } else if (stampId === 'curve') {
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.8, y);
+            ctx.bezierCurveTo(x - size * 0.3, y - size, x + size * 0.3, y + size, x + size * 0.8, y);
+            ctx.lineWidth = 5;
+            ctx.stroke();
+        } else if (stampId === 'facet') {
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.6, y - size * 0.4);
+            ctx.lineTo(x + size * 0.5, y - size * 0.6);
+            ctx.lineTo(x + size * 0.7, y + size * 0.5);
+            ctx.lineTo(x - size * 0.4, y + size * 0.6);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.stroke();
+        } else if (stampId === 'cubeye') {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.45, y);
+            ctx.lineTo(x, y - size * 0.25);
+            ctx.lineTo(x + size * 0.45, y);
+            ctx.lineTo(x, y + size * 0.25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.12, 0, Math.PI * 2);
+            ctx.fillStyle = '#000000';
+            ctx.fill();
+        } else if (stampId === 'profile') {
+            ctx.beginPath();
+            ctx.moveTo(x, y - size * 0.7);
+            ctx.lineTo(x - size * 0.25, y);
+            ctx.lineTo(x + size * 0.1, y + size * 0.1);
+            ctx.lineTo(x - size * 0.1, y + size * 0.7);
+            ctx.lineWidth = 6;
+            ctx.stroke();
+        } else if (stampId === 'popstar') {
+            ctx.beginPath();
+            for (var p = 0; p < 10; p++) {
+                var rr = p % 2 === 0 ? size * 0.6 : size * 0.28;
+                var ang = (p * Math.PI) / 5 - Math.PI / 2;
+                var px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr;
+                if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.stroke();
+        } else if (stampId === 'popheart') {
+            var s = size * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(x, y + s * 0.65);
+            ctx.bezierCurveTo(x - s * 1.2, y - s * 0.1, x - s * 0.6, y - s, x, y - s * 0.35);
+            ctx.bezierCurveTo(x + s * 0.6, y - s, x + s * 1.2, y - s * 0.1, x, y + s * 0.65);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.stroke();
+        } else if (stampId === 'popbolt') {
+            var b = size * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(x + b * 0.15, y - b);
+            ctx.lineTo(x - b * 0.5, y + b * 0.05);
+            ctx.lineTo(x, y + b * 0.05);
+            ctx.lineTo(x - b * 0.15, y + b);
+            ctx.lineTo(x + b * 0.5, y - b * 0.05);
+            ctx.lineTo(x, y - b * 0.05);
+            ctx.closePath();
+            ctx.fillStyle = '#ffbe0b';
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    canvas.addEventListener('click', function (e) {
+        var rect = canvas.getBoundingClientRect();
+        var x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        var y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        saveState();
+        drawStamp(currentStamp, x, y, +document.getElementById('el-size').value);
+    });
+
+    window.clearBoard = function () {
+        var art = ARTISTS[currentArtist];
+        ctx.fillStyle = art.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (currentArtist === 'warhol') {
+            var colors = ['#ffbe0b', '#3a86ff', '#06d6a0', '#ff006e'];
+            var hw = canvas.width / 2, hh = canvas.height / 2;
+            ctx.fillStyle = colors[0]; ctx.fillRect(0, 0, hw, hh);
+            ctx.fillStyle = colors[1]; ctx.fillRect(hw, 0, hw, hh);
+            ctx.fillStyle = colors[2]; ctx.fillRect(0, hh, hw, hh);
+            ctx.fillStyle = colors[3]; ctx.fillRect(hw, hh, hw, hh);
+            ctx.strokeStyle = '#000000'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(hw, 0); ctx.lineTo(hw, canvas.height);
+            ctx.moveTo(0, hh); ctx.lineTo(canvas.width, hh); ctx.stroke();
+        }
+    };
+
+    window.generateInspiration = function () {
+        saveState();
+        clearBoard();
+        var art = ARTISTS[currentArtist];
+        if (currentArtist === 'mondrian') {
+            var xs = [0, 150, 390, 520, canvas.width];
+            var ys = [0, 140, 310, canvas.height];
+            for (var i = 0; i < xs.length - 1; i++) {
+                for (var j = 0; j < ys.length - 1; j++) {
+                    ctx.fillStyle = Math.random() < 0.48 ? pick(art.palette) : '#ffffff';
+                    ctx.fillRect(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 9;
+                    ctx.strokeRect(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]);
+                }
+            }
+        } else if (currentArtist === 'warhol') {
+            var hw = canvas.width / 2, hh = canvas.height / 2;
+            var icon = pick(['popstar', 'popheart', 'popbolt']);
+            drawStamp(icon, hw / 2, hh / 2, 110);
+            drawStamp(icon, hw + hw / 2, hh / 2, 110);
+            drawStamp(icon, hw / 2, hh + hh / 2, 110);
+            drawStamp(icon, hw + hw / 2, hh + hh / 2, 110);
+        } else {
+            for (var n = 0; n < 10; n++) {
+                var st = pick(art.stamps).id;
+                drawStamp(st, rand(70, canvas.width - 70), rand(70, canvas.height - 70), rand(55, 115));
+            }
+        }
+    };
+
+    window.undoElement = function () {
+        if (history.length === 0) return;
+        var prev = history.pop();
+        var img = new Image();
+        img.onload = function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+        };
+        img.src = prev;
+    };
+
+    window.selectArtist = function (id, btn) {
+        currentArtist = id;
+        history = [];
+        document.querySelectorAll('.artist-btn').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+
+        var art = ARTISTS[id];
+        document.getElementById('artist-movement').textContent = art.movement;
+        document.getElementById('artist-name').textContent = art.name;
+        document.getElementById('artist-bio').textContent = art.bio;
+        var ul = document.getElementById('artist-traits');
+        ul.innerHTML = '';
+        art.traits.forEach(function (t) {
+            var li = document.createElement('li');
+            li.textContent = t;
+            ul.appendChild(li);
+        });
+
+        var sbox = document.getElementById('stamp-buttons');
+        sbox.innerHTML = '';
+        art.stamps.forEach(function (st, idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'stamp-btn' + (idx === 0 ? ' active' : '');
+            b.textContent = st.label;
+            b.onclick = function () {
+                currentStamp = st.id;
+                sbox.querySelectorAll('.stamp-btn').forEach(function (x) { x.classList.remove('active'); });
+                b.classList.add('active');
+            };
+            sbox.appendChild(b);
+        });
+        currentStamp = art.stamps[0].id;
+        generateInspiration();
+    };
+
+    window.downloadArt = function () {
+        var link = document.createElement('a');
+        link.download = 'obra-' + currentArtist + '-jo-recursos.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    };
+
+    selectArtist('mondrian', document.querySelector('.artist-btn.active'));
+})();
+</script>
