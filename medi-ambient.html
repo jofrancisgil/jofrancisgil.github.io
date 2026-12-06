@@ -1,0 +1,532 @@
+---
+layout: default
+title: Jo Recursos - Cicle de l'Aigua i Sostenibilitat
+---
+
+<style>
+    .medi-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .env-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .env-tab {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 18px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .env-tab.active {
+        background: #90e0ef;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .env-view { display: none; }
+    .env-view.active { display: block; }
+
+    .env-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 24px;
+        margin-bottom: 36px;
+    }
+
+    .water-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    @media (max-width: 880px) {
+        .water-grid { grid-template-columns: 1fr; }
+    }
+
+    #water-canvas {
+        width: 100%;
+        height: auto;
+        border: 4px solid #000000;
+        display: block;
+    }
+
+    .stage-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .stage-btn.active {
+        background: #ffd166;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000000;
+    }
+
+    .waste-card {
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        background: #ffe6a7;
+        padding: 26px;
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .bins-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+        .bins-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .bin-btn {
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px 8px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        text-align: center;
+        font-size: 0.88rem;
+    }
+
+    .bin-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #000; }
+
+    .energy-meters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    @media (max-width: 680px) {
+        .energy-meters { grid-template-columns: 1fr; }
+    }
+
+    .meter-box {
+        border: 4px solid #000000;
+        padding: 14px;
+        background: #fdfdfd;
+        font-weight: 900;
+    }
+
+    .meter-track {
+        height: 22px;
+        border: 3px solid #000000;
+        background: #ffffff;
+        margin-top: 8px;
+    }
+
+    .meter-fill {
+        height: 100%;
+        transition: width 0.25s ease;
+    }
+
+    .sources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+    }
+
+    .source-card {
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px;
+        cursor: pointer;
+        background: #ffffff;
+        transition: transform 0.1s ease;
+    }
+
+    .source-card.on {
+        background: #b7e4c7;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .source-card.on.fossil {
+        background: #ffb3c6;
+    }
+</style>
+
+<div class="medi-app-bar">
+    <a href="medi.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Medi
+    </a>
+</div>
+
+<div class="hero-brutal hero-green" style="margin-bottom: 32px; padding: 34px 30px;">
+    <h1><i class="fas fa-tint"></i> Aigua i Sostenibilitat</h1>
+    <p class="subtitle">
+        Controla el cicle de l'aigua, encerta el contenidor de reciclatge i dissenya una ciutat amb energies netes.
+    </p>
+</div>
+
+<div class="env-tabs" role="tablist">
+    <button type="button" class="env-tab active" onclick="switchEnvTab('water', this)">
+        <i class="fas fa-cloud-rain"></i> Cicle de l'Aigua
+    </button>
+    <button type="button" class="env-tab" onclick="switchEnvTab('recycle', this)">
+        <i class="fas fa-recycle"></i> Repte Reciclatge
+    </button>
+    <button type="button" class="env-tab" onclick="switchEnvTab('energy', this)">
+        <i class="fas fa-solar-panel"></i> Energies Netes
+    </button>
+</div>
+
+<!-- PESTANYA 1: CICLE DE L'AIGUA -->
+<section id="env-water" class="env-view active">
+    <div class="env-panel">
+        <div class="water-grid">
+            <div>
+                <canvas id="water-canvas" width="580" height="380"></canvas>
+                <div style="margin-top:16px; border:3px solid #000; padding:12px 16px; background:#ffe6a7;">
+                    <label style="display:flex; justify-content:space-between; font-weight:900; text-transform:uppercase; margin-bottom:6px;">
+                        <span><i class="fas fa-sun"></i> Temperatura / Intensitat del Sol</span>
+                        <span id="temp-val">24 °C (Pluja moderada)</span>
+                    </label>
+                    <input type="range" id="sun-temp" min="0" max="40" value="24" style="width:100%; accent-color:#000;" oninput="updateTempLabel()">
+                </div>
+            </div>
+            <div>
+                <h2 style="margin:0 0 12px 0; text-transform:uppercase; font-weight:900;">Les 4 Fases del Cicle</h2>
+                <button type="button" class="stage-btn active" onclick="showWaterStage('evap', this)">1. Evaporació ☀️</button>
+                <button type="button" class="stage-btn" onclick="showWaterStage('cond', this)">2. Condensació ☁️</button>
+                <button type="button" class="stage-btn" onclick="showWaterStage('prec', this)">3. Precipitació 🌧️</button>
+                <button type="button" class="stage-btn" onclick="showWaterStage('ret', this)">4. Retorn i Infiltració 🌊</button>
+
+                <div id="water-stage-desc" style="margin-top:14px; border:4px solid #000; padding:14px; background:#a2d2ff; font-weight:700; line-height:1.45;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PESTANYA 2: REPTE DE RECICLATGE -->
+<section id="env-recycle" class="env-view">
+    <div class="env-panel" style="max-width:860px; margin:0 auto 40px auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <h2 style="margin:0; text-transform:uppercase; font-weight:900;"><i class="fas fa-recycle"></i> A quin contenidor va?</h2>
+            <span style="background:#b7e4c7; border:3px solid #000; padding:6px 14px; font-weight:900;">
+                Encerts: <span id="rec-score">0</span> | Ratxa: <span id="rec-streak">0</span>
+            </span>
+        </div>
+
+        <div class="waste-card">
+            <div id="waste-emoji" style="font-size:4rem; margin-bottom:8px;">🧃</div>
+            <h3 id="waste-name" style="margin:0; text-transform:uppercase; font-weight:900; font-size:1.8rem;">Bric de suc</h3>
+        </div>
+
+        <div class="bins-grid">
+            <button type="button" class="bin-btn" style="background:#ffd166;" onclick="checkBin('groc')">🟡 Groc<br><small>Envasos</small></button>
+            <button type="button" class="bin-btn" style="background:#a2d2ff;" onclick="checkBin('blau')">🔵 Blau<br><small>Paper i cartró</small></button>
+            <button type="button" class="bin-btn" style="background:#b7e4c7;" onclick="checkBin('verd')">🟢 Verd<br><small>Vidre</small></button>
+            <button type="button" class="bin-btn" style="background:#ddb892;" onclick="checkBin('marro')">🟤 Marró<br><small>Orgànica</small></button>
+            <button type="button" class="bin-btn" style="background:#e9ecef;" onclick="checkBin('gris')">⚫ Gris / Deix.<br><small>Resta / Especial</small></button>
+        </div>
+
+        <p id="rec-feedback" style="font-weight:900; font-size:1.05rem; min-height:28px; line-height:1.4;"></p>
+    </div>
+</section>
+
+<!-- PESTANYA 3: ENERGIES RENOVABLES -->
+<section id="env-energy" class="env-view">
+    <div class="env-panel">
+        <h2 style="margin:0 0 8px 0; text-transform:uppercase; font-weight:900;"><i class="fas fa-bolt"></i> Alimenta la Ciutat de Forma Sostenible!</h2>
+        <p style="font-weight:700; margin:0 0 18px 0;">
+            Objectiu: aconsegueix <strong>100% d'energia</strong> per a la ciutat mantenint les emissions de CO₂ per sota del <strong>25%</strong>. Clica les centrals per activar-les o apagar-les:
+        </p>
+
+        <div class="energy-meters">
+            <div class="meter-box">
+                <div style="display:flex; justify-content:space-between;"><span>⚡ Energia Generada</span><span id="en-power-val">0%</span></div>
+                <div class="meter-track"><div id="en-power-bar" class="meter-fill" style="width:0%; background:#40916c;"></div></div>
+            </div>
+            <div class="meter-box">
+                <div style="display:flex; justify-content:space-between;"><span>☁️ Contaminació CO₂</span><span id="en-co2-val">0%</span></div>
+                <div class="meter-track"><div id="en-co2-bar" class="meter-fill" style="width:0%; background:#ef476f;"></div></div>
+            </div>
+        </div>
+
+        <div id="energy-status" style="border:4px solid #000; padding:12px 16px; background:#ffe6a7; font-weight:900; margin-bottom:20px;">
+            Activa les fonts d'energia per il·luminar la ciutat!
+        </div>
+
+        <div id="sources-grid" class="sources-grid"></div>
+    </div>
+</section>
+
+<script>
+(function () {
+    // --- PESTANYA 1: CICLE DE L'AIGUA ---
+    var STAGE_TEXT = {
+        evap: '1. EVAPORACIÓ: El Sol escalfa l\'aigua dels mars, rius i llacs i la transforma en vapor invisible que puja cap al cel.',
+        cond: '2. CONDENSACIÓ: En pujar, el vapor es refreda i es converteix en milions de gotetes minúscules que formen els núvols.',
+        prec: '3. PRECIPITACIÓ: Quan els núvols estan carregats, l\'aigua cau en forma de pluja (o neu si fa molt fred, per sota de 4 °C).',
+        ret: '4. RETORN I INFILTRACIÓ: L\'aigua baixa per les muntanyes i rius o s\'infiltra al subsòl fins a tornar al mar, on el cicle torna a començar.'
+    };
+
+    window.showWaterStage = function (key, btn) {
+        document.getElementById('water-stage-desc').textContent = STAGE_TEXT[key];
+        document.querySelectorAll('.stage-btn').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+    };
+
+    window.updateTempLabel = function () {
+        var t = +document.getElementById('sun-temp').value;
+        var desc = t <= 4 ? 'Neu a les muntanyes' : (t < 18 ? 'Evaporació suau' : (t < 30 ? 'Pluja moderada' : 'Evaporació intensa i tempesta'));
+        document.getElementById('temp-val').textContent = t + ' °C (' + desc + ')';
+    };
+
+    var wc = document.getElementById('water-canvas');
+    var wctx = wc.getContext('2d');
+    var vapors = [], drops = [];
+    for (var i = 0; i < 18; i++) vapors.push({ x: 320 + Math.random() * 230, y: 280 + Math.random() * 70, s: 0.4 + Math.random() * 0.8 });
+    for (var j = 0; j < 28; j++) drops.push({ x: 70 + Math.random() * 190, y: 110 + Math.random() * 170, s: 1.5 + Math.random() * 2 });
+
+    function drawWaterCycle() {
+        var temp = +document.getElementById('sun-temp').value;
+        var evapSpeed = Math.max(0.2, temp / 18);
+
+        // Cel
+        wctx.fillStyle = temp > 30 ? '#90e0ef' : '#caf0f8';
+        wctx.fillRect(0, 0, wc.width, wc.height);
+
+        // Sol
+        var sunR = 26 + temp * 0.45;
+        wctx.beginPath();
+        wctx.arc(500, 68, sunR, 0, Math.PI * 2);
+        wctx.fillStyle = '#ffd166';
+        wctx.fill();
+        wctx.lineWidth = 4;
+        wctx.strokeStyle = '#000000';
+        wctx.stroke();
+
+        // Muntanyes
+        wctx.beginPath();
+        wctx.moveTo(0, 320);
+        wctx.lineTo(110, 145);
+        wctx.lineTo(215, 250);
+        wctx.lineTo(285, 195);
+        wctx.lineTo(355, 320);
+        wctx.closePath();
+        wctx.fillStyle = '#40916c';
+        wctx.fill();
+        wctx.stroke();
+
+        // Neu al cim si fa fred
+        if (temp <= 10) {
+            wctx.beginPath();
+            wctx.moveTo(110, 145);
+            wctx.lineTo(78, 195);
+            wctx.lineTo(146, 195);
+            wctx.closePath();
+            wctx.fillStyle = '#ffffff';
+            wctx.fill();
+            wctx.stroke();
+        }
+
+        // Riu retornant al mar
+        wctx.beginPath();
+        wctx.moveTo(155, 255);
+        wctx.quadraticCurveTo(230, 290, 330, 315);
+        wctx.strokeStyle = '#00b4d8';
+        wctx.lineWidth = 10;
+        wctx.stroke();
+
+        // Terra i Mar
+        wctx.fillStyle = '#b7e4c7';
+        wctx.fillRect(0, 315, 310, 65);
+        wctx.fillStyle = '#0077b6';
+        wctx.fillRect(300, 305, 280, 75);
+        wctx.strokeStyle = '#000000';
+        wctx.lineWidth = 4;
+        wctx.beginPath();
+        wctx.moveTo(0, 315); wctx.lineTo(300, 315);
+        wctx.moveTo(300, 305); wctx.lineTo(580, 305);
+        wctx.stroke();
+
+        // Vapor pujant del mar
+        wctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        wctx.lineWidth = 3;
+        vapors.forEach(function (v) {
+            v.y -= v.s * evapSpeed;
+            if (v.y < 105) { v.y = 300; v.x = 320 + Math.random() * 230; }
+            wctx.beginPath();
+            wctx.moveTo(v.x, v.y);
+            wctx.lineTo(v.x + Math.sin(v.y * 0.1) * 5, v.y - 12);
+            wctx.stroke();
+        });
+
+        // Núvols (més grans amb més temperatura)
+        var cloudGray = temp > 28 ? '#adb5bd' : '#ffffff';
+        function drawCloud(cx, cy, sc) {
+            wctx.fillStyle = cloudGray;
+            wctx.strokeStyle = '#000000';
+            wctx.lineWidth = 3;
+            wctx.beginPath();
+            wctx.arc(cx, cy, 24 * sc, 0, Math.PI * 2);
+            wctx.arc(cx + 26 * sc, cy - 8 * sc, 28 * sc, 0, Math.PI * 2);
+            wctx.arc(cx + 54 * sc, cy, 22 * sc, 0, Math.PI * 2);
+            wctx.fill();
+            wctx.stroke();
+        }
+        drawCloud(110, 78, 0.9 + temp * 0.012);
+        drawCloud(250, 68, 0.85 + temp * 0.01);
+
+        // Pluja o neu
+        drops.forEach(function (d) {
+            d.y += d.s * (temp <= 4 ? 0.45 : Math.max(0.6, temp / 20));
+            if (d.y > 295) { d.y = 100; d.x = 70 + Math.random() * 195; }
+            if (temp <= 4) {
+                wctx.fillStyle = '#ffffff';
+                wctx.beginPath(); wctx.arc(d.x, d.y, 4, 0, Math.PI * 2); wctx.fill();
+            } else {
+                wctx.strokeStyle = '#023e8a';
+                wctx.lineWidth = 2.5;
+                wctx.beginPath(); wctx.moveTo(d.x, d.y); wctx.lineTo(d.x - 2, d.y + 10); wctx.stroke();
+            }
+        });
+
+        // Etiquetes clares
+        wctx.fillStyle = '#000000';
+        wctx.font = 'bold 12px Courier New';
+        wctx.fillText('PRECIPITACIÓ', 75, 130);
+        wctx.fillText('EVAPORACIÓ ↑', 415, 250);
+        wctx.fillStyle = '#ffffff';
+        wctx.fillText('MAR', 440, 348);
+
+        requestAnimationFrame(drawWaterCycle);
+    }
+
+    // --- PESTANYA 2: RECICLATGE ---
+    var WASTES = [
+        { name: 'Bric de llet o suc', emoji: '🧃', bin: 'groc', why: 'Els brics contenen plàstic i alumini: van sempre al contenidor GROC (envasos)!' },
+        { name: 'Ampolla de plàstic', emoji: '🧴', bin: 'groc', why: 'Les ampolles, llaunes i bosses de plàstic van al GROC.' },
+        { name: 'Llauna de refresc', emoji: '🥫', bin: 'groc', why: 'Les llaunes metàl·liques són envasos: van al GROC.' },
+        { name: 'Diari o llibreta vella', emoji: '📰', bin: 'blau', why: 'El paper i cartró net va al contenidor BLAU.' },
+        { name: 'Caixa de cartró', emoji: '📦', bin: 'blau', why: 'Les caixes plegades van al contenidor BLAU.' },
+        { name: 'Pot de melmelada de vidre', emoji: '🫙', bin: 'verd', why: 'Els pots i ampolles de vidre (sense tapa) van al VERD.' },
+        { name: 'Pela de plàtan', emoji: '🍌', bin: 'marro', why: 'Les restes de fruita i menjar van al contenidor MARRÓ (orgànica) per fer compost.' },
+        { name: 'Tovalló de paper brut d\'oli', emoji: '🧻', bin: 'marro', why: 'Com que està brut de menjar no es pot reciclar com a paper net: va al MARRÓ!' },
+        { name: 'Pila gastada', emoji: '🔋', bin: 'gris', why: 'Les piles són molt contaminants: cal portar-les a un punt de recollida o a la DEIXALLERIA.' },
+        { name: 'Bolígraf gastat', emoji: '🖊️', bin: 'gris', why: 'No és un envàs: va al contenidor GRIS (resta).' }
+    ];
+    var curWaste = WASTES[0], recScore = 0, recStreak = 0;
+
+    function nextWaste() {
+        curWaste = WASTES[Math.floor(Math.random() * WASTES.length)];
+        document.getElementById('waste-emoji').textContent = curWaste.emoji;
+        document.getElementById('waste-name').textContent = curWaste.name;
+    }
+
+    window.checkBin = function (bin) {
+        var fb = document.getElementById('rec-feedback');
+        if (bin === curWaste.bin) {
+            recScore++; recStreak++;
+            fb.style.color = '#2d6a4f';
+            fb.textContent = 'ENCERTAT! ' + curWaste.why;
+            setTimeout(nextWaste, 1300);
+        } else {
+            recStreak = 0;
+            fb.style.color = '#d90429';
+            fb.textContent = 'Ui, aquí no! Pista: ' + curWaste.why;
+        }
+        document.getElementById('rec-score').textContent = recScore;
+        document.getElementById('rec-streak').textContent = recStreak;
+    };
+
+    // --- PESTANYA 3: ENERGIES ---
+    var SOURCES = [
+        { name: 'Plaques Solars', emoji: '☀️', type: 'Renovable', power: 30, co2: 0, on: false },
+        { name: 'Molins Eòlics', emoji: '🌬️', type: 'Renovable', power: 35, co2: 0, on: false },
+        { name: 'Central Hidràulica', emoji: '💧', type: 'Renovable', power: 25, co2: 0, on: false },
+        { name: 'Energia Geotèrmica', emoji: '🌋', type: 'Renovable', power: 20, co2: 2, on: false },
+        { name: 'Central de Carbó', emoji: '🪨', type: 'No renovable', power: 45, co2: 45, on: false },
+        { name: 'Central de Petroli', emoji: '🛢️', type: 'No renovable', power: 40, co2: 35, on: false },
+        { name: 'Gas Natural', emoji: '🔥', type: 'No renovable', power: 35, co2: 25, on: false }
+    ];
+
+    function renderEnergy() {
+        var power = 0, co2 = 0;
+        var grid = document.getElementById('sources-grid');
+        grid.innerHTML = '';
+
+        SOURCES.forEach(function (src, idx) {
+            if (src.on) { power += src.power; co2 += src.co2; }
+            var card = document.createElement('div');
+            card.className = 'source-card' + (src.on ? ' on' : '') + (src.type !== 'Renovable' ? ' fossil' : '');
+            card.innerHTML =
+                '<div style="font-size:2rem;">' + src.emoji + '</div>' +
+                '<div style="font-weight:900; text-transform:uppercase; margin:4px 0;">' + src.name + '</div>' +
+                '<div style="font-size:0.82rem; font-weight:700;">' + src.type + ' · ⚡ +' + src.power + '% · ☁️ +' + src.co2 + '% CO₂</div>' +
+                '<div style="margin-top:8px; font-weight:900; font-size:0.85rem;">' + (src.on ? '✅ ACTIVADA' : '⬜ APAGADA') + '</div>';
+            card.onclick = function () {
+                src.on = !src.on;
+                renderEnergy();
+            };
+            grid.appendChild(card);
+        });
+
+        var pClamped = Math.min(100, power);
+        var cClamped = Math.min(100, co2);
+        document.getElementById('en-power-val').textContent = power + '%';
+        document.getElementById('en-co2-val').textContent = co2 + '%';
+        document.getElementById('en-power-bar').style.width = pClamped + '%';
+        document.getElementById('en-co2-bar').style.width = cClamped + '%';
+
+        var st = document.getElementById('energy-status');
+        if (power >= 100 && co2 <= 25) {
+            st.style.background = '#b7e4c7';
+            st.textContent = '🎉 OBJECTIU ACONSEGUIT! La ciutat té energia 100% neta i sostenible!';
+        } else if (power >= 100 && co2 > 25) {
+            st.style.background = '#ffb3c6';
+            st.textContent = '⚠️ Tens prou energia, però les emissions de CO₂ són massa altes! Substitueix energies fòssils per renovables.';
+        } else {
+            st.style.background = '#ffe6a7';
+            st.textContent = 'Encara falta un ' + (100 - power) + '% d\'energia per abastir tota la ciutat.';
+        }
+    }
+
+    window.switchEnvTab = function (id, btn) {
+        document.querySelectorAll('.env-view').forEach(function (v) { v.classList.remove('active'); });
+        document.querySelectorAll('.env-tab').forEach(function (t) { t.classList.remove('active'); });
+        document.getElementById('env-' + id).classList.add('active');
+        btn.classList.add('active');
+    };
+
+    showWaterStage('evap', document.querySelector('.stage-btn.active'));
+    updateTempLabel();
+    drawWaterCycle();
+    nextWaste();
+    renderEnergy();
+})();
+</script>

@@ -1,0 +1,545 @@
+---
+layout: default
+title: Jo Recursos - Sistema Solar i Fases de la Lluna
+---
+
+<style>
+    .medi-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .space-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 26px;
+    }
+
+    .space-tab {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 18px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .space-tab.active {
+        background: #a2d2ff;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .space-view { display: none; }
+    .space-view.active { display: block; }
+
+    .solar-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 26px;
+        align-items: start;
+        margin-bottom: 40px;
+    }
+
+    @media (max-width: 920px) {
+        .solar-grid { grid-template-columns: 1fr; }
+    }
+
+    .space-card {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 22px;
+    }
+
+    #solar-canvas,
+    #moon-canvas {
+        width: 100%;
+        height: auto;
+        border: 4px solid #000000;
+        background: #0b132b;
+        display: block;
+        cursor: pointer;
+    }
+
+    .controls-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .planet-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .planet-pill {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 2px 2px 0px #000000;
+        padding: 5px 10px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+
+    .planet-pill.active {
+        background: #ffd166;
+    }
+
+    .planet-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 14px 0;
+    }
+
+    .p-stat {
+        border: 3px solid #000000;
+        padding: 10px;
+        background: #fdfdfd;
+        font-size: 0.9rem;
+    }
+
+    .p-stat small {
+        display: block;
+        text-transform: uppercase;
+        font-weight: 900;
+        font-size: 0.72rem;
+        color: #555;
+    }
+
+    .p-stat strong {
+        font-size: 1.05rem;
+    }
+
+    .size-bar-wrap {
+        margin-top: 12px;
+        border: 3px solid #000000;
+        padding: 10px;
+        background: #ffe6a7;
+    }
+
+    .size-bar-track {
+        height: 16px;
+        background: #ffffff;
+        border: 2px solid #000000;
+        margin-top: 6px;
+    }
+
+    .size-bar-fill {
+        height: 100%;
+        background: #ef476f;
+        transition: width 0.25s ease;
+    }
+
+    .quiz-option {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px 18px;
+        margin-bottom: 12px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .quiz-option:hover { background: #ffe6a7; }
+    .quiz-option.ok { background: #b7e4c7; }
+    .quiz-option.bad { background: #ffb3c6; }
+</style>
+
+<div class="medi-app-bar">
+    <a href="medi.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Medi
+    </a>
+</div>
+
+<div class="hero-brutal hero-blue" style="margin-bottom: 32px; padding: 34px 30px;">
+    <h1><i class="fas fa-globe-europe"></i> Sistema Solar i Lluna</h1>
+    <p class="subtitle">
+        Observa les òrbites dels 8 planetes, explora les fases lunars dia a dia i posa a prova els teus coneixements d'astronomia.
+    </p>
+</div>
+
+<div class="space-tabs" role="tablist">
+    <button type="button" class="space-tab active" onclick="switchSpaceTab('orbits', this)">
+        <i class="fas fa-sun"></i> Simulador Orbital
+    </button>
+    <button type="button" class="space-tab" onclick="switchSpaceTab('moon', this)">
+        <i class="fas fa-moon"></i> Fases de la Lluna
+    </button>
+    <button type="button" class="space-tab" onclick="switchSpaceTab('quiz', this)">
+        <i class="fas fa-rocket"></i> Quiz Espacial
+    </button>
+</div>
+
+<!-- PESTANYA 1: SIMULADOR ORBITAL -->
+<section id="space-orbits" class="space-view active">
+    <div class="solar-grid">
+        <div class="space-card">
+            <canvas id="solar-canvas" width="600" height="520"></canvas>
+            <div class="controls-strip">
+                <button type="button" class="btn-brutal" id="btn-play" style="padding:8px 14px; font-size:0.9rem;" onclick="togglePlay()">
+                    <i class="fas fa-pause"></i> Pausa
+                </button>
+                <label style="font-weight:900; font-size:0.9rem;">
+                    Velocitat: <input type="range" id="orbit-speed" min="0" max="5" step="0.2" value="1.2" style="accent-color:#000; vertical-align:middle;">
+                </label>
+                <label style="font-weight:900; font-size:0.9rem; cursor:pointer;">
+                    <input type="checkbox" id="show-names" checked> Noms
+                </label>
+                <label style="font-weight:900; font-size:0.9rem; cursor:pointer;">
+                    <input type="checkbox" id="show-orbits" checked> Òrbites
+                </label>
+            </div>
+        </div>
+
+        <div class="space-card">
+            <div id="planet-pills" class="planet-pills"></div>
+            <h2 id="p-name" style="margin:0 0 8px 0; text-transform:uppercase; font-weight:900; font-size:1.8rem;">Terra</h2>
+            <p id="p-type" style="margin:0 0 12px 0; font-weight:900; color:#118ab2; text-transform:uppercase;"></p>
+            <div class="planet-stats">
+                <div class="p-stat"><small>Diàmetre</small><strong id="p-diam"></strong></div>
+                <div class="p-stat"><small>Distància al Sol</small><strong id="p-dist"></strong></div>
+                <div class="p-stat"><small>Durada de l'any</small><strong id="p-year"></strong></div>
+                <div class="p-stat"><small>Llunes conegudes</small><strong id="p-moons"></strong></div>
+            </div>
+            <div style="border:3px solid #000; padding:12px; background:#b7e4c7; font-weight:700; line-height:1.45;">
+                <strong><i class="fas fa-star"></i> Dada curiosa:</strong>
+                <div id="p-fact" style="margin-top:4px;"></div>
+            </div>
+            <div class="size-bar-wrap">
+                <strong style="font-size:0.85rem; text-transform:uppercase;">Mida relativa respecte a Júpiter:</strong>
+                <div class="size-bar-track"><div id="p-size-bar" class="size-bar-fill"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PESTANYA 2: FASES DE LA LLUNA -->
+<section id="space-moon" class="space-view">
+    <div class="solar-grid">
+        <div class="space-card">
+            <canvas id="moon-canvas" width="560" height="360"></canvas>
+            <div style="margin-top:16px;">
+                <label style="display:flex; justify-content:space-between; font-weight:900; text-transform:uppercase; margin-bottom:8px;">
+                    <span>Dia del cicle lunar (29,5 dies)</span>
+                    <span id="moon-day-label">Dia 15</span>
+                </label>
+                <input type="range" id="moon-day" min="0" max="29" value="15" style="width:100%; accent-color:#000;" oninput="renderMoonPhase()">
+            </div>
+        </div>
+
+        <div class="space-card">
+            <span style="display:inline-block; background:#000; color:#ffd166; padding:5px 12px; font-weight:900; text-transform:uppercase; margin-bottom:10px;">Fase Lunar Actual</span>
+            <h2 id="moon-phase-name" style="margin:0 0 12px 0; text-transform:uppercase; font-weight:900; font-size:1.9rem;">Lluna Plena</h2>
+            <p id="moon-phase-desc" style="font-weight:700; line-height:1.5; border:3px solid #000; padding:14px; background:#ffe6a7;"></p>
+            <div style="border:3px solid #000; padding:14px; background:#fdfdfd; font-weight:700; line-height:1.45;">
+                <strong><i class="fas fa-sync-alt"></i> Recorda:</strong> La Lluna no té llum pròpia; veiem la part que il·lumina el Sol mentre fa la volta a la Terra cada 29,5 dies.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PESTANYA 3: QUIZ ESPACIAL -->
+<section id="space-quiz" class="space-view">
+    <div class="space-card" style="max-width:780px; margin:0 auto 40px auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <h2 style="margin:0; text-transform:uppercase; font-weight:900;"><i class="fas fa-rocket"></i> Quiz Espacial</h2>
+            <span style="background:#b7e4c7; border:3px solid #000; padding:6px 14px; font-weight:900;">Punts: <span id="sq-score">0</span> / <span id="sq-total">0</span></span>
+        </div>
+        <p id="sq-question" style="font-size:1.25rem; font-weight:900; background:#ffd166; border:4px solid #000; padding:16px; margin:0 0 18px 0;"></p>
+        <div id="sq-options"></div>
+        <p id="sq-feedback" style="font-weight:900; font-size:1.05rem; min-height:24px;"></p>
+        <button type="button" class="btn-brutal" onclick="loadSpaceQuiz()">
+            <i class="fas fa-forward"></i> Següent Pregunta
+        </button>
+    </div>
+</section>
+
+<script>
+(function () {
+    var PLANETS = [
+        { name: 'Mercuri', type: 'Planeta rocós', color: '#adb5bd', orbit: 50, radius: 5, speed: 0.042, angle: 0.3, diam: '4.879 km', dist: '58 M km', year: '88 dies', moons: '0', sizePct: 6, fact: 'És el planeta més petit i el més proper al Sol: de dia fa molta calor i de nit un fred extrem.' },
+        { name: 'Venus', type: 'Planeta rocós', color: '#f4a261', orbit: 76, radius: 7, speed: 0.030, angle: 1.5, diam: '12.104 km', dist: '108 M km', year: '225 dies', moons: '0', sizePct: 11, fact: 'És el planeta més calent del Sistema Solar per la seva atmosfera espessa de CO2.' },
+        { name: 'Terra', type: 'Planeta rocós', color: '#00b4d8', orbit: 105, radius: 8, speed: 0.023, angle: 2.7, diam: '12.742 km', dist: '150 M km', year: '365 dies', moons: '1 (La Lluna)', sizePct: 12, fact: 'L\'únic planeta conegut amb aigua líquida en abundància i vida a la superfície.' },
+        { name: 'Mart', type: 'Planeta rocós', color: '#ef476f', orbit: 134, radius: 6.5, speed: 0.018, angle: 4.1, diam: '6.779 km', dist: '228 M km', year: '687 dies', moons: '2', sizePct: 7, fact: 'Es coneix com el planeta vermell pel ferro rovellat del seu sòl. Té el volcà més alt conegut.' },
+        { name: 'Júpiter', type: 'Gegant gasós', color: '#e9c46a', orbit: 168, radius: 16, speed: 0.011, angle: 0.8, diam: '139.820 km', dist: '778 M km', year: '11,9 anys', moons: '95', sizePct: 100, fact: 'És el planeta més gran: hi cabrien més de 1.300 planetes com la Terra al seu interior!' },
+        { name: 'Saturn', type: 'Gegant gasós', color: '#ffd166', orbit: 204, radius: 13, speed: 0.008, angle: 3.4, rings: true, diam: '116.460 km', dist: '1.430 M km', year: '29,5 anys', moons: '146', sizePct: 84, fact: 'Els seus famosos anells estan fets de milions de trossos de gel i roca.' },
+        { name: 'Urà', type: 'Gegant de gel', color: '#90e0ef', orbit: 234, radius: 10, speed: 0.006, angle: 5.2, diam: '50.724 km', dist: '2.870 M km', year: '84 anys', moons: '28', sizePct: 37, fact: 'Gira completament inclinat de costat, com si rodolés sobre la seva òrbita.' },
+        { name: 'Neptú', type: 'Gegant de gel', color: '#3a86ff', orbit: 256, radius: 10, speed: 0.0045, angle: 2.0, diam: '49.244 km', dist: '4.500 M km', year: '165 anys', moons: '16', sizePct: 36, fact: 'És el planeta més llunyà i té els vents supersònics més forts del Sistema Solar.' }
+    ];
+
+    var selectedIdx = 2; // Terra
+    var playing = true;
+    var solarCanvas = document.getElementById('solar-canvas');
+    var sctx = solarCanvas.getContext('2d');
+
+    // Estrelles fixes de fons
+    var stars = [];
+    for (var s = 0; s < 90; s++) {
+        stars.push({ x: Math.random() * 600, y: Math.random() * 520, r: Math.random() * 1.8 + 0.5 });
+    }
+
+    function selectPlanet(idx) {
+        selectedIdx = idx;
+        var p = PLANETS[idx];
+        document.getElementById('p-name').textContent = p.name;
+        document.getElementById('p-type').textContent = p.type;
+        document.getElementById('p-diam').textContent = p.diam;
+        document.getElementById('p-dist').textContent = p.dist;
+        document.getElementById('p-year').textContent = p.year;
+        document.getElementById('p-moons').textContent = p.moons;
+        document.getElementById('p-fact').textContent = p.fact;
+        document.getElementById('p-size-bar').style.width = Math.max(5, p.sizePct) + '%';
+        document.querySelectorAll('.planet-pill').forEach(function (el, i) {
+            el.classList.toggle('active', i === idx);
+        });
+    }
+
+    var pillBox = document.getElementById('planet-pills');
+    PLANETS.forEach(function (p, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'planet-pill' + (i === selectedIdx ? ' active' : '');
+        b.textContent = p.name;
+        b.onclick = function () { selectPlanet(i); };
+        pillBox.appendChild(b);
+    });
+
+    solarCanvas.addEventListener('click', function (e) {
+        var rect = solarCanvas.getBoundingClientRect();
+        var mx = (e.clientX - rect.left) * (solarCanvas.width / rect.width);
+        var my = (e.clientY - rect.top) * (solarCanvas.height / rect.height);
+        var cx = solarCanvas.width / 2, cy = solarCanvas.height / 2;
+        PLANETS.forEach(function (p, i) {
+            var px = cx + Math.cos(p.angle) * p.orbit;
+            var py = cy + Math.sin(p.angle) * p.orbit * 0.88;
+            if (Math.hypot(mx - px, my - py) <= p.radius + 14) {
+                selectPlanet(i);
+            }
+        });
+    });
+
+    function animateSolar() {
+        var cx = solarCanvas.width / 2, cy = solarCanvas.height / 2;
+        var speedMult = +document.getElementById('orbit-speed').value;
+        var showOrbits = document.getElementById('show-orbits').checked;
+        var showNames = document.getElementById('show-names').checked;
+
+        sctx.fillStyle = '#0b132b';
+        sctx.fillRect(0, 0, solarCanvas.width, solarCanvas.height);
+
+        sctx.fillStyle = 'rgba(255,255,255,0.75)';
+        stars.forEach(function (st) {
+            sctx.beginPath(); sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); sctx.fill();
+        });
+
+        // Sol
+        sctx.beginPath();
+        sctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        sctx.fillStyle = '#ffd166';
+        sctx.fill();
+        sctx.lineWidth = 3;
+        sctx.strokeStyle = '#fb8500';
+        sctx.stroke();
+
+        PLANETS.forEach(function (p, i) {
+            if (playing) p.angle += p.speed * speedMult * 0.45;
+            if (showOrbits) {
+                sctx.beginPath();
+                sctx.ellipse(cx, cy, p.orbit, p.orbit * 0.88, 0, 0, Math.PI * 2);
+                sctx.strokeStyle = i === selectedIdx ? 'rgba(255, 209, 102, 0.75)' : 'rgba(255,255,255,0.18)';
+                sctx.lineWidth = i === selectedIdx ? 2 : 1;
+                sctx.stroke();
+            }
+
+            var px = cx + Math.cos(p.angle) * p.orbit;
+            var py = cy + Math.sin(p.angle) * p.orbit * 0.88;
+
+            if (p.rings) {
+                sctx.beginPath();
+                sctx.ellipse(px, py, p.radius * 1.9, p.radius * 0.65, -0.3, 0, Math.PI * 2);
+                sctx.strokeStyle = '#ffe6a7';
+                sctx.lineWidth = 3;
+                sctx.stroke();
+            }
+
+            sctx.beginPath();
+            sctx.arc(px, py, p.radius, 0, Math.PI * 2);
+            sctx.fillStyle = p.color;
+            sctx.fill();
+            if (i === selectedIdx) {
+                sctx.lineWidth = 3;
+                sctx.strokeStyle = '#ffffff';
+                sctx.stroke();
+            }
+
+            if (showNames) {
+                sctx.fillStyle = '#ffffff';
+                sctx.font = 'bold 11px Courier New';
+                sctx.textAlign = 'center';
+                sctx.fillText(p.name, px, py - p.radius - 6);
+            }
+        });
+
+        requestAnimationFrame(animateSolar);
+    }
+
+    window.togglePlay = function () {
+        playing = !playing;
+        document.getElementById('btn-play').innerHTML = playing ? '<i class="fas fa-pause"></i> Pausa' : '<i class="fas fa-play"></i> Reprodueix';
+    };
+
+    // --- FASES DE LA LLUNA ---
+    window.renderMoonPhase = function () {
+        var day = +document.getElementById('moon-day').value;
+        document.getElementById('moon-day-label').textContent = 'Dia ' + day + ' de 29';
+        var frac = day / 29.5;
+        var angle = frac * Math.PI * 2;
+
+        var phaseName = 'Lluna Nova', desc = 'La Lluna està entre la Terra i el Sol: la cara que mira cap a nosaltres queda a les fosques.';
+        if (day >= 2 && day <= 6) { phaseName = 'Lluna Creixent'; desc = 'Comença a aparèixer una petita franja il·luminada a la dreta (a l\'hemisferi nord).'; }
+        else if (day >= 7 && day <= 9) { phaseName = 'Quart Creixent'; desc = 'Veiem il·luminada exactament la meitat dreta de la Lluna (té forma de D).'; }
+        else if (day >= 10 && day <= 13) { phaseName = 'Gibosa Creixent'; desc = 'Més de la meitat de la Lluna està il·luminada i s\'apropa a ser plena.'; }
+        else if (day >= 14 && day <= 16) { phaseName = 'Lluna Plena'; desc = 'La Terra és entre el Sol i la Lluna: veiem tota la cara lunar completament il·luminada!'; }
+        else if (day >= 17 && day <= 20) { phaseName = 'Gibosa Minvant'; desc = 'La llum comença a disminuir per la banda dreta.'; }
+        else if (day >= 21 && day <= 23) { phaseName = 'Quart Minvant'; desc = 'Veiem il·luminada la meitat esquerra de la Lluna (té forma de C).'; }
+        else if (day >= 24 && day <= 28) { phaseName = 'Lluna Minvant'; desc = 'Queda només una fina lluna brillant abans de tornar a començar el cicle.'; }
+
+        document.getElementById('moon-phase-name').textContent = phaseName;
+        document.getElementById('moon-phase-desc').textContent = desc;
+
+        var mc = document.getElementById('moon-canvas');
+        var ctx = mc.getContext('2d');
+        ctx.fillStyle = '#0b132b';
+        ctx.fillRect(0, 0, mc.width, mc.height);
+
+        // Esquerra: Esquema Sol - Terra - Lluna
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.arc(36, 180, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText('SOL', 36, 224);
+
+        var ex = 210, ey = 180;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ex, ey, 90, 0, Math.PI * 2); ctx.stroke();
+
+        // Terra (meitat dia / meitat nit)
+        ctx.beginPath(); ctx.arc(ex, ey, 22, 0, Math.PI * 2); ctx.fillStyle = '#118ab2'; ctx.fill();
+        ctx.beginPath(); ctx.arc(ex, ey, 22, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillText('TERRA', ex, ey + 38);
+
+        // Lluna orbitant
+        var mx = ex - Math.cos(angle) * 90;
+        var my = ey - Math.sin(angle) * 90;
+        ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fillStyle = '#e5e5e5'; ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, 12, -Math.PI / 2, Math.PI / 2); ctx.fillStyle = '#222'; ctx.fill();
+
+        // Dreta: Com es veu la Lluna des de la Terra
+        var vx = 445, vy = 170, vr = 72;
+        ctx.fillStyle = '#ffffff'; ctx.fillText('VISTA DES DE LA TERRA', vx, 65);
+        ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2);
+        ctx.fillStyle = '#1f2937'; ctx.fill();
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.stroke();
+
+        // Dibuixar la part il·luminada segons la fase
+        var illum = Math.cos(angle); // 1 = nova, -1 = plena
+        ctx.save();
+        ctx.beginPath(); ctx.arc(vx, vy, vr - 2, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#fef3c7';
+        if (frac < 0.5) {
+            // Creixent: dreta il·luminada
+            ctx.fillRect(vx, vy - vr, vr, vr * 2);
+            ctx.beginPath();
+            ctx.ellipse(vx, vy, Math.abs(illum) * vr, vr, 0, 0, Math.PI * 2);
+            ctx.fillStyle = illum > 0 ? '#1f2937' : '#fef3c7';
+            ctx.fill();
+        } else {
+            // Minvant: esquerra il·luminada
+            ctx.fillRect(vx - vr, vy - vr, vr, vr * 2);
+            ctx.beginPath();
+            ctx.ellipse(vx, vy, Math.abs(illum) * vr, vr, 0, 0, Math.PI * 2);
+            ctx.fillStyle = illum < 0 ? '#fef3c7' : '#1f2937';
+            ctx.fill();
+        }
+        ctx.restore();
+    };
+
+    // --- QUIZ ESPACIAL ---
+    var SPACE_QUIZ = [
+        { q: 'Quin és el planeta més gran del Sistema Solar?', opts: ['Saturn', 'Júpiter', 'Neptú', 'Terra'], a: 1 },
+        { q: 'Quin planeta es coneix com el "Planeta Vermell"?', opts: ['Venus', 'Mercuri', 'Mart', 'Urà'], a: 2 },
+        { q: 'Quant triga la Terra a fer una volta completa al voltant del Sol (translació)?', opts: ['24 hores', '29 dies', '365 dies', '10 anys'], a: 2 },
+        { q: 'Quin moviment de la Terra provoca el dia i la nit?', opts: ['Translació', 'Rotació sobre el seu eix', 'Fases lunars', 'Òrbita el·líptica'], a: 1 },
+        { q: 'Quin planeta destaca pels seus grans anells de gel i roca?', opts: ['Saturn', 'Mercuri', 'Mart', 'Venus'], a: 0 },
+        { q: 'En quina fase veiem tota la cara de la Lluna completament il·luminada?', opts: ['Lluna Nova', 'Quart Creixent', 'Lluna Plena', 'Quart Minvant'], a: 2 }
+    ];
+    var sqIdx = 0, sqScore = 0, sqTotal = 0, sqAnswered = false;
+
+    window.loadSpaceQuiz = function () {
+        sqAnswered = false;
+        var item = SPACE_QUIZ[sqIdx % SPACE_QUIZ.length];
+        sqIdx++;
+        document.getElementById('sq-question').textContent = item.q;
+        document.getElementById('sq-feedback').textContent = '';
+        var box = document.getElementById('sq-options');
+        box.innerHTML = '';
+        item.opts.forEach(function (opt, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'quiz-option';
+            b.textContent = opt;
+            b.onclick = function () {
+                if (sqAnswered) return;
+                sqAnswered = true;
+                sqTotal++;
+                if (i === item.a) {
+                    sqScore++;
+                    b.classList.add('ok');
+                    document.getElementById('sq-feedback').textContent = 'MOLT BÉ! Resposta correcta!';
+                } else {
+                    b.classList.add('bad');
+                    box.children[item.a].classList.add('ok');
+                    document.getElementById('sq-feedback').textContent = 'Quasi! La resposta correcta era: ' + item.opts[item.a];
+                }
+                document.getElementById('sq-score').textContent = sqScore;
+                document.getElementById('sq-total').textContent = sqTotal;
+            };
+            box.appendChild(b);
+        });
+    };
+
+    window.switchSpaceTab = function (id, btn) {
+        document.querySelectorAll('.space-view').forEach(function (v) { v.classList.remove('active'); });
+        document.querySelectorAll('.space-tab').forEach(function (t) { t.classList.remove('active'); });
+        document.getElementById('space-' + id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'moon') renderMoonPhase();
+    };
+
+    selectPlanet(2);
+    animateSolar();
+    renderMoonPhase();
+    loadSpaceQuiz();
+})();
+</script>

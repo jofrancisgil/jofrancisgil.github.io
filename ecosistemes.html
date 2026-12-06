@@ -1,0 +1,485 @@
+---
+layout: default
+title: Jo Recursos - Ecosistemes i Cadenes Tròfiques
+---
+
+<style>
+    .medi-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .eco-tabs,
+    .habitat-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .eco-tab,
+    .hab-btn {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 18px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .eco-tab.active { background: #b7e4c7; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+    .hab-btn.active { background: #ffd166; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+
+    .eco-view { display: none; }
+    .eco-view.active { display: block; }
+
+    .eco-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 26px;
+        margin-bottom: 36px;
+    }
+
+    .chain-slots {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin: 22px 0;
+    }
+
+    @media (max-width: 820px) {
+        .chain-slots { grid-template-columns: 1fr 1fr; }
+    }
+
+    .chain-slot {
+        border: 4px dashed #000000;
+        background: #fdfdfd;
+        min-height: 165px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .chain-slot.filled {
+        border-style: solid;
+        background: #ffe6a7;
+        box-shadow: 5px 5px 0px #000000;
+    }
+
+    .chain-slot.correct { background: #b7e4c7; }
+    .chain-slot.wrong { background: #ffb3c6; }
+
+    .slot-role {
+        background: #000000;
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        width: 100%;
+    }
+
+    .slot-emoji { font-size: 2.6rem; margin: 8px 0; }
+    .slot-name { font-weight: 900; text-transform: uppercase; font-size: 0.95rem; }
+
+    .organism-bank {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 18px 0 22px 0;
+    }
+
+    .org-card {
+        background: #a2d2ff;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 12px 16px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+    }
+
+    .org-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #000; }
+    .org-card.used { opacity: 0.4; pointer-events: none; }
+
+    .impact-box {
+        border: 4px solid #000000;
+        background: #ffb3c6;
+        box-shadow: 6px 6px 0px #000000;
+        padding: 18px;
+        margin-top: 22px;
+        display: none;
+    }
+
+    .impact-box.visible { display: block; }
+
+    .classify-card {
+        border: 5px solid #000000;
+        box-shadow: 8px 8px 0px #000000;
+        background: #ffd166;
+        padding: 28px;
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .classify-groups {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .group-btn {
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px 12px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .group-btn:hover { background: #a2d2ff; }
+</style>
+
+<div class="medi-app-bar">
+    <a href="medi.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> Tornar a Medi
+    </a>
+</div>
+
+<div class="hero-brutal hero-green" style="margin-bottom: 32px; padding: 34px 30px;">
+    <h1><i class="fas fa-leaf"></i> Ecosistemes i Cadenes</h1>
+    <p class="subtitle">
+        Construeix cadenes tròfiques, simula què passa quan desapareix una espècie i classifica vertebrats i invertebrats.
+    </p>
+</div>
+
+<div class="eco-tabs" role="tablist">
+    <button type="button" class="eco-tab active" onclick="switchEcoTab('chain', this)">
+        <i class="fas fa-link"></i> Cadenes Tròfiques
+    </button>
+    <button type="button" class="eco-tab" onclick="switchEcoTab('classify', this)">
+        <i class="fas fa-paw"></i> Classifica Animals
+    </button>
+</div>
+
+<!-- PESTANYA 1: CADENES TRÒFIQUES -->
+<section id="eco-chain" class="eco-view active">
+    <div class="habitat-bar">
+        <button type="button" class="hab-btn active" onclick="selectHabitat('bosc', this)">🌲 Bosc Mediterrani</button>
+        <button type="button" class="hab-btn" onclick="selectHabitat('mar', this)">🌊 Mar Mediterrani</button>
+        <button type="button" class="hab-btn" onclick="selectHabitat('sabana', this)">🦁 Sabana Africana</button>
+        <button type="button" class="hab-btn" onclick="selectHabitat('pol', this)">❄️ Pol Àrtic</button>
+    </div>
+
+    <div class="eco-panel">
+        <h2 id="hab-title" style="margin:0 0 8px 0; text-transform:uppercase; font-weight:900;">Bosc Mediterrani</h2>
+        <p style="font-weight:700; margin:0 0 12px 0;">
+            Fes clic als éssers vius d'aquí sota en ordre per omplir la cadena alimentària (o clica una casella per buidar-la):
+        </p>
+
+        <div id="organism-bank" class="organism-bank"></div>
+
+        <div class="chain-slots">
+            <div class="chain-slot" id="slot-0" onclick="clearSlot(0)">
+                <span class="slot-role">1. Productor</span>
+                <div class="slot-emoji" id="slot-em-0">❓</div>
+                <div class="slot-name" id="slot-nm-0">Tria un ésser viu</div>
+            </div>
+            <div class="chain-slot" id="slot-1" onclick="clearSlot(1)">
+                <span class="slot-role">2. Consumidor 1r</span>
+                <div class="slot-emoji" id="slot-em-1">❓</div>
+                <div class="slot-name" id="slot-nm-1">Herbívor</div>
+            </div>
+            <div class="chain-slot" id="slot-2" onclick="clearSlot(2)">
+                <span class="slot-role">3. Consumidor 2n</span>
+                <div class="slot-emoji" id="slot-em-2">❓</div>
+                <div class="slot-name" id="slot-nm-2">Carnívor</div>
+            </div>
+            <div class="chain-slot" id="slot-3" onclick="clearSlot(3)">
+                <span class="slot-role">4. Descomponedor</span>
+                <div class="slot-emoji" id="slot-em-3">❓</div>
+                <div class="slot-name" id="slot-nm-3">Recicla matèria</div>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <button type="button" class="btn-brutal" onclick="checkChain()">
+                <i class="fas fa-check"></i> Comprovar Cadena
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="resetChain()">
+                <i class="fas fa-undo"></i> Reiniciar
+            </button>
+            <span id="chain-feedback" style="font-weight:900; font-size:1.05rem;"></span>
+        </div>
+
+        <div id="impact-box" class="impact-box">
+            <h3 style="margin:0 0 10px 0; text-transform:uppercase; font-weight:900;">
+                <i class="fas fa-exclamation-triangle"></i> Debat d'Aula: Què passa si desapareix una espècie?
+            </h3>
+            <div id="impact-buttons" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;"></div>
+            <p id="impact-text" style="font-weight:900; background:#ffffff; border:3px solid #000; padding:12px; margin:0; line-height:1.45;"></p>
+        </div>
+    </div>
+</section>
+
+<!-- PESTANYA 2: CLASSIFICADOR D'ANIMALS -->
+<section id="eco-classify" class="eco-view">
+    <div class="eco-panel" style="max-width:820px; margin:0 auto 40px auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+            <h2 style="margin:0; text-transform:uppercase; font-weight:900;"><i class="fas fa-paw"></i> A quin grup pertany?</h2>
+            <span style="background:#b7e4c7; border:3px solid #000; padding:6px 14px; font-weight:900;">
+                Encerts: <span id="cl-score">0</span> | Ratxa: <span id="cl-streak">0</span>
+            </span>
+        </div>
+
+        <div class="classify-card">
+            <div id="cl-emoji" style="font-size:4.2rem; margin-bottom:8px;">🐸</div>
+            <h3 id="cl-name" style="font-size:2rem; font-weight:900; text-transform:uppercase; margin:0 0 10px 0;">Granota</h3>
+            <p id="cl-clue" style="font-weight:700; margin:0; background:#fff; border:3px solid #000; display:inline-block; padding:8px 14px;"></p>
+        </div>
+
+        <div class="classify-groups">
+            <button type="button" class="group-btn" onclick="checkAnimal('Mamífer')">🦁 Mamífer</button>
+            <button type="button" class="group-btn" onclick="checkAnimal('Au')">🦅 Au</button>
+            <button type="button" class="group-btn" onclick="checkAnimal('Rèptil')">🦎 Rèptil</button>
+            <button type="button" class="group-btn" onclick="checkAnimal('Amfibi')">🐸 Amfibi</button>
+            <button type="button" class="group-btn" onclick="checkAnimal('Peix')">🐟 Peix</button>
+            <button type="button" class="group-btn" onclick="checkAnimal('Invertebrat')">🦋 Invertebrat</button>
+        </div>
+
+        <p id="cl-feedback" style="font-weight:900; font-size:1.1rem; min-height:26px;"></p>
+    </div>
+</section>
+
+<script>
+(function () {
+    var HABITATS = {
+        bosc: {
+            title: 'Bosc Mediterrani',
+            chain: [
+                { name: 'Alzina i herbes', emoji: '🌿', impact: 'Sense les plantes productores, no hi hauria oxigen ni aliment per als conills i tot el bosc col·lapsaria.' },
+                { name: 'Conill de bosc', emoji: '🐇', impact: 'Si desapareix el conill, les herbes creixerien sense control i les guineus i àguiles es quedarien sense aliment.' },
+                { name: 'Guineu', emoji: '🦊', impact: 'Sense la guineu, la població de conills creixeria massa ràpid i s\'acabarien menjant tota la vegetació jove.' },
+                { name: 'Bolets i bacteris', emoji: '🍄', impact: 'Sense descomponedors, les fulles mortes i restes no es transformarien en terra fèrtil i les plantes no podrien créixer.' }
+            ]
+        },
+        mar: {
+            title: 'Mar Mediterrani',
+            chain: [
+                { name: 'Algues i fitoplàncton', emoji: '🌱', impact: 'Sense algues ni fitoplàncton, es perdria la base de tota la vida marina i gran part de l\'oxigen del planeta.' },
+                { name: 'Sardina', emoji: '🐟', impact: 'Sense sardines, els tonyines i dofins perdrien el seu aliment principal i augmentaria massa el plàncton.' },
+                { name: 'Dofí / Tonyina', emoji: '🐬', impact: 'Sense grans depredadors, algunes espècies de peixos es multiplicarien en excés i desequilibrarien el mar.' },
+                { name: 'Cranc i bacteris marins', emoji: '🦀', impact: 'Sense els netejadors del fons marí, s\'acumularien restes orgàniques sense reciclar.' }
+            ]
+        },
+        sabana: {
+            title: 'Sabana Africana',
+            chain: [
+                { name: 'Herba i acàcies', emoji: '🌾', impact: 'Sense herba ni arbres, les zebres i girafes no podrien sobreviure i el sòl es convertiria en un desert.' },
+                { name: 'Zebra', emoji: '🦓', impact: 'Sense herbívors com la zebra, els lleons no tindrien preses per caçar i disminuirien ràpidament.' },
+                { name: 'Lleó', emoji: '🦁', impact: 'Sense el lleó, hi hauria massa zebres i antílops, que acabarien esgotant tota l\'herba de la sabana.' },
+                { name: 'Escarabat piloter i fongs', emoji: '🪲', impact: 'Sense descomponedors, els nutrients no tornarien a la terra i l\'herba deixaria de créixer forta.' }
+            ]
+        },
+        pol: {
+            title: 'Pol Àrtic',
+            chain: [
+                { name: 'Microalgues del gel', emoji: '🦠', impact: 'Sense les microalgues que viuen sota el gel marí, el krill i els peixos àrtics no tindrien aliment.' },
+                { name: 'Foca', emoji: '🦭', impact: 'Sense foques, l\'ós polar no podria aconseguir l\'energia necessària per sobreviure a l\'hivern àrtic.' },
+                { name: 'Ós polar', emoji: '🐻‍❄️', impact: 'Sense el depredador principal, l\'equilibri de les poblacions de foques i peixos quedaria alterat.' },
+                { name: 'Bacteris àrtics', emoji: '🔬', impact: 'Sense bacteris del fred, la matèria orgànica no es reciclaria a l\'oceà.' }
+            ]
+        }
+    };
+
+    var currentHab = 'bosc';
+    var shuffledBank = [];
+    var slots = [null, null, null, null];
+
+    function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function renderChainUI() {
+        var bankEl = document.getElementById('organism-bank');
+        bankEl.innerHTML = '';
+        shuffledBank.forEach(function (item, idx) {
+            var used = slots.indexOf(idx) !== -1;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'org-card' + (used ? ' used' : '');
+            btn.innerHTML = '<span style="font-size:1.5rem;">' + item.emoji + '</span><span>' + item.name + '</span>';
+            btn.onclick = function () {
+                var emptySlot = slots.indexOf(null);
+                if (emptySlot !== -1) {
+                    slots[emptySlot] = idx;
+                    renderChainUI();
+                }
+            };
+            bankEl.appendChild(btn);
+        });
+
+        for (var i = 0; i < 4; i++) {
+            var el = document.getElementById('slot-' + i);
+            el.classList.remove('filled', 'correct', 'wrong');
+            if (slots[i] !== null) {
+                var org = shuffledBank[slots[i]];
+                el.classList.add('filled');
+                document.getElementById('slot-em-' + i).textContent = org.emoji;
+                document.getElementById('slot-nm-' + i).textContent = org.name;
+            } else {
+                document.getElementById('slot-em-' + i).textContent = '❓';
+                document.getElementById('slot-nm-' + i).textContent = ['Planta / Alga', 'Herbívor', 'Carnívor', 'Descomponedor'][i];
+            }
+        }
+    }
+
+    window.selectHabitat = function (id, btn) {
+        currentHab = id;
+        document.querySelectorAll('.hab-btn').forEach(function (b) { b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+        document.getElementById('hab-title').textContent = HABITATS[id].title;
+        resetChain();
+    };
+
+    window.resetChain = function () {
+        shuffledBank = shuffle(HABITATS[currentHab].chain);
+        slots = [null, null, null, null];
+        document.getElementById('chain-feedback').textContent = '';
+        document.getElementById('impact-box').classList.remove('visible');
+        renderChainUI();
+    };
+
+    window.clearSlot = function (i) {
+        if (slots[i] !== null) {
+            slots[i] = null;
+            document.getElementById('chain-feedback').textContent = '';
+            renderChainUI();
+        }
+    };
+
+    window.checkChain = function () {
+        var fb = document.getElementById('chain-feedback');
+        if (slots.indexOf(null) !== -1) {
+            fb.style.color = '#d90429';
+            fb.textContent = 'Omple les 4 caselles abans de comprovar!';
+            return;
+        }
+        var target = HABITATS[currentHab].chain;
+        var allOk = true;
+        for (var i = 0; i < 4; i++) {
+            var ok = shuffledBank[slots[i]].name === target[i].name;
+            document.getElementById('slot-' + i).classList.add(ok ? 'correct' : 'wrong');
+            if (!ok) allOk = false;
+        }
+        if (allOk) {
+            fb.style.color = '#2d6a4f';
+            fb.textContent = 'EXCEL·LENT! Cadena tròfica equilibrada!';
+            showImpactSimulator();
+        } else {
+            fb.style.color = '#d90429';
+            fb.textContent = 'Revisa les caselles en vermell i torna-ho a intentar!';
+        }
+    };
+
+    function showImpactSimulator() {
+        var box = document.getElementById('impact-box');
+        var btnBox = document.getElementById('impact-buttons');
+        var txt = document.getElementById('impact-text');
+        box.classList.add('visible');
+        btnBox.innerHTML = '';
+        var chain = HABITATS[currentHab].chain;
+        chain.forEach(function (item) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-brutal btn-brutal-secondary';
+            b.style.padding = '8px 12px';
+            b.style.fontSize = '0.85rem';
+            b.textContent = 'Sense ' + item.name;
+            b.onclick = function () { txt.textContent = item.emoji + ' ' + item.impact; };
+            btnBox.appendChild(b);
+        });
+        txt.textContent = 'Clica qualsevol espècie de dalt per veure l\'efecte dòmino sobre l\'ecosistema!';
+    }
+
+    // --- CLASSIFICADOR D'ANIMALS ---
+    var ANIMALS = [
+        { name: 'Dofí', emoji: '🐬', group: 'Mamífer', clue: 'Viu al mar, però respira aire amb pulmons i alleta les cries.' },
+        { name: 'Ratpenat', emoji: '🦇', group: 'Mamífer', clue: 'Té pèl, vola de nit i les seves cries mamen llet.' },
+        { name: 'Pingüí', emoji: '🐧', group: 'Au', clue: 'Té plomes, bec i pon ous, encara que neda en comptes de volar.' },
+        { name: 'Àguila', emoji: '🦅', group: 'Au', clue: 'Té ales amb plomes, ossos lleugers i és ovípara.' },
+        { name: 'Tortuga', emoji: '🐢', group: 'Rèptil', clue: 'Té escates/closca dura, respira per pulmons i pon ous a terra.' },
+        { name: 'Camaleó', emoji: '🦎', group: 'Rèptil', clue: 'Pell coberta d\'escates i sang freda.' },
+        { name: 'Granota', emoji: '🐸', group: 'Amfibi', clue: 'Pell nua i humida; fa metamorfosi des de capgròs.' },
+        { name: 'Salamandra', emoji: '🦎', group: 'Amfibi', clue: 'Viu prop de l\'aigua amb pell fina sense escates.' },
+        { name: 'Tauró', emoji: '🦈', group: 'Peix', clue: 'Respira per brànquies i té aletes per nedar.' },
+        { name: 'Peix pallasso', emoji: '🐠', group: 'Peix', clue: 'Viu sempre sota l\'aigua i respira per brànquies.' },
+        { name: 'Papallona', emoji: '🦋', group: 'Invertebrat', clue: 'No té columna vertebral; és un insecte amb 6 potes.' },
+        { name: 'Pop', emoji: '🐙', group: 'Invertebrat', clue: 'Cos tou amb 8 tentacles i sense esquelet intern.' },
+        { name: 'Abella', emoji: '🐝', group: 'Invertebrat', clue: 'Insecte pol·linitzador sense ossos interns.' }
+    ];
+    var currentAnimal = ANIMALS[0];
+    var clScore = 0, clStreak = 0;
+
+    function nextAnimal() {
+        currentAnimal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        document.getElementById('cl-emoji').textContent = currentAnimal.emoji;
+        document.getElementById('cl-name').textContent = currentAnimal.name;
+        document.getElementById('cl-clue').textContent = 'Pista: ' + currentAnimal.clue;
+    }
+
+    window.checkAnimal = function (chosen) {
+        var fb = document.getElementById('cl-feedback');
+        if (chosen === currentAnimal.group) {
+            clScore++;
+            clStreak++;
+            fb.style.color = '#2d6a4f';
+            fb.textContent = 'CORRECTE! ' + currentAnimal.name + ' és un ' + currentAnimal.group + '!';
+            setTimeout(nextAnimal, 900);
+        } else {
+            clStreak = 0;
+            fb.style.color = '#d90429';
+            fb.textContent = 'No exactament! Llegeix bé la pista i torna-ho a provar.';
+        }
+        document.getElementById('cl-score').textContent = clScore;
+        document.getElementById('cl-streak').textContent = clStreak;
+    };
+
+    window.switchEcoTab = function (id, btn) {
+        document.querySelectorAll('.eco-view').forEach(function (v) { v.classList.remove('active'); });
+        document.querySelectorAll('.eco-tab').forEach(function (t) { t.classList.remove('active'); });
+        document.getElementById('eco-' + id).classList.add('active');
+        btn.classList.add('active');
+    };
+
+    selectHabitat('bosc', document.querySelector('.hab-btn.active'));
+    nextAnimal();
+})();
+</script>

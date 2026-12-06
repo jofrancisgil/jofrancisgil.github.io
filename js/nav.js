@@ -31,6 +31,11 @@
         'capitalseuropa.html': 'medi.html',
         'comarques.html': 'medi.html',
         'estatsmateria.html': 'medi.html',
+        'cos-huma.html': 'medi.html',
+        'sistema-solar.html': 'medi.html',
+        'ecosistemes.html': 'medi.html',
+        'linia-temps.html': 'medi.html',
+        'medi-ambient.html': 'medi.html',
 
         // Música
         'musica.html': 'musica.html',
