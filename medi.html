@@ -1,76 +1,41 @@
 ---
 layout: default
-title: Medi Natural i Social
+title: Jo Recursos - Medi Natural i Social
 ---
-<style>
-    /* Gradients verdosos personalitzats per a Medi */
-    .grad-medi-1 { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); } /* Verd maragda */
-    .grad-medi-2 { background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%); } /* Verd bosc */
-    .grad-medi-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); } /* Verd menta */
-    .grad-medi-4 { background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%); } /* Verd llima-maragda */
 
-    /* Estils per a la capçalera (adaptant l'aspecte anterior sense Tailwind) */
-    .medi-header {
-        text-align: center;
-        padding: 40px 20px;
-        margin-bottom: 30px;
-    }
-    
-    .medi-header h1 {
-        font-size: 3em;
-        color: #2e7d32;
-        margin-bottom: 15px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-    }
-
-    .medi-header p {
-        font-size: 1.2em;
-        color: #666;
-        max-width: 800px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-</style>
-
-<!-- Encapçalament de Pàgina -->
-<div class="medi-header">
+<div class="hero-brutal hero-green">
     <h1><i class="fas fa-globe-europe"></i> Recursos de Medi</h1>
-    <p>Geografia, ciències socials i naturals. Descobreix el món que t'envolta.</p>
+    <p class="subtitle">
+        Geografia, ciències socials i naturals. Descobreix el món que t'envolta.
+    </p>
 </div>
 
-<!-- Graella de Recursos utilitzant 'grid-container' de default.html -->
-<div class="grid-container">
-    
+<div class="brutalist-grid">
     <!-- Comarques de Catalunya -->
-    <a href="https://comarquesquiz.onrender.com" class="card grad-medi-1">
+    <a href="https://comarquesquiz.onrender.com" target="_blank" rel="noopener" class="card-brutal color-green">
         <div class="card-icon"><i class="fas fa-map-marked-alt"></i></div>
         <h3>Comarques</h3>
         <p>Situa i aprèn les comarques de Catalunya al mapa interactiu. Practica en mode individual o multijugador.</p>
     </a>
 
     <!-- Capitals d'Espanya -->
-    <a href="capitalsespanya.html" class="card grad-medi-2">
+    <a href="capitalsespanya.html" class="card-brutal color-orange">
         <div class="card-icon"><i class="fas fa-city"></i></div>
         <h3>Capitals d'Espanya</h3>
         <p>Coneixes les capitals de les comunitats autònomes?</p>
     </a>
 
     <!-- Capitals d'Europa -->
-    <a href="capitalseuropa.html" class="card grad-medi-3">
+    <a href="capitalseuropa.html" class="card-brutal color-blue">
         <div class="card-icon"><i class="fas fa-globe-americas"></i></div>
         <h3>Capitals d'Europa</h3>
         <p>Posa a prova els teus coneixements sobre la geografia europea.</p>
     </a>
 
     <!-- Estats de la Matèria -->
-    <a href="estatsmateria.html" class="card grad-medi-4">
+    <a href="estatsmateria.html" class="card-brutal color-teal">
         <div class="card-icon"><i class="fas fa-atom"></i></div>
         <h3>Estats de la Matèria</h3>
         <p>Simulador de com es comporten les molècules de diferents elements.</p>
     </a>
-
 </div>

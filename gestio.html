@@ -1,81 +1,41 @@
 ---
 layout: default
-title: Gestió Aula
+title: Jo Recursos - Gestió d'Aula
 ---
-<style>
-    /* Gradients en tons grisos, negres i platejats per a Gestió Aula */
-    .grad-gestio-1 { background: linear-gradient(135deg, #434343 0%, #000000 100%); } /* Gris fosc a negre */
-    .grad-gestio-2 { background: linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%); } /* Platejat */
-    .grad-gestio-3 { background: linear-gradient(135deg, #606c88 0%, #3f4c6b 100%); } /* Gris blavós */
-    .grad-gestio-4 { background: linear-gradient(135deg, #5c258d 0%, #4389a2 100%); } /* Fosc amb toc de color */
 
-    /* Classes auxiliars per a targetes clares per assegurar el contrast */
-    .card-light-gestio { color: #333 !important; }
-    .card-light-gestio .card-icon { color: #444 !important; text-shadow: none; }
-    .card-light-gestio h3 { text-shadow: none; }
-
-    /* Estils per a la capçalera (adaptant l'aspecte de la resta de pàgines) */
-    .gestio-header {
-        text-align: center;
-        padding: 40px 20px;
-        margin-bottom: 30px;
-    }
-    
-    .gestio-header h1 {
-        font-size: 3em;
-        color: #37474f; /* Color gris blavós fosc, mateix que al menú per a Gestió */
-        margin-bottom: 15px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-    }
-
-    .gestio-header p {
-        font-size: 1.2em;
-        color: #666;
-        max-width: 800px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-</style>
-
-<!-- Encapçalament de Pàgina -->
-<div class="gestio-header">
+<div class="hero-brutal hero-gray">
     <h1><i class="fas fa-chalkboard-teacher"></i> Gestió d'Aula</h1>
-    <p>Potencia la teva productivitat amb eines d'organització i generadors amb intel·ligència artificial </p>
+    <p class="subtitle">
+        Potencia la teva productivitat amb eines d'organització i utilitats pràctiques per al dia a dia a l'aula.
+    </p>
 </div>
 
-<!-- Graella de Recursos utilitzant 'grid-container' de default.html -->
-<div class="grid-container">
-    
+<div class="brutalist-grid">
     <!-- Rellotge i Temporitzador -->
-    <a href="rellotge.html" class="card grad-gestio-1">
+    <a href="rellotge.html" class="card-brutal color-yellow">
         <div class="card-icon"><i class="fas fa-clock"></i></div>
         <h3>Rellotge de Classe</h3>
         <p>Mostra l'hora actual o utilitza el temporitzador per marcar el ritme de les activitats.</p>
     </a>
 
     <!-- Creador de Grups -->
-    <a href="grups.html" class="card grad-gestio-2 card-light-gestio">
+    <a href="grups.html" class="card-brutal color-blue">
         <div class="card-icon"><i class="fas fa-users"></i></div>
         <h3>Grups Aleatoris</h3>
         <p>Crea grups de treball de forma ràpida, justa i aleatòria a l'instant.</p>
     </a>
 
     <!-- Eines d'Aula -->
-    <a href="eines.html" class="card grad-gestio-3">
+    <a href="eines.html" class="card-brutal color-green">
         <div class="card-icon"><i class="fas fa-tools"></i></div>
         <h3>Eines Ràpides</h3>
         <p>Sortejos, dau virtual, control de volum i altres utilitats pràctiques per al mestre.</p>
     </a>
 
     <!-- Generador QR -->
-    <a href="qr.html" class="card grad-gestio-4">
+    <a href="qr.html" class="card-brutal color-purple">
         <div class="card-icon"><i class="fas fa-qrcode"></i></div>
         <h3>Generador QR</h3>
         <p>Crea codis QR a l'instant per compartir enllaços i materials amb els alumnes.</p>
     </a>
-
 </div>

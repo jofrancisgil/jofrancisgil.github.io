@@ -75,11 +75,50 @@
         .success-pulse { animation: pulse-green 1s ease-out 2; border-color: #10b981 !important; }
         .error-shake { animation: shake-err 0.45s ease-in-out; border-color: #f43f5e !important; }
     </style>
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="bg-gradient-to-b from-sky-50 via-emerald-50 to-teal-50 text-slate-800 min-h-screen flex flex-col">
+<header class="glass-header">
+    <nav class="glass-nav" aria-label="Navegació principal">
+        <a href="index.html" class="nav-logo" title="Anar a l'inici">
+            <img src="img/logo-nofons.png" alt="Jo Recursos - Inici">
+        </a>
+
+        <button type="button" class="nav-toggle" aria-label="Obrir menú de navegació" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <div class="nav-links">
+            <a href="matematiques.html" class="nav-item nav-mates">
+                <i class="fas fa-calculator" aria-hidden="true"></i> <span>Mates</span>
+            </a>
+            <a href="llengues.html" class="nav-item nav-llengues">
+                <i class="fas fa-comments" aria-hidden="true"></i> <span>Llengües</span>
+            </a>
+            <a href="medi.html" class="nav-item nav-medi">
+                <i class="fas fa-globe-europe" aria-hidden="true"></i> <span>Medi</span>
+            </a>
+            <a href="musica.html" class="nav-item nav-musica">
+                <i class="fas fa-music" aria-hidden="true"></i> <span>Música</span>
+            </a>
+            <a href="art.html" class="nav-item nav-art">
+                <i class="fas fa-palette" aria-hidden="true"></i> <span>Art</span>
+            </a>
+            <a href="jocs.html" class="nav-item nav-jocs">
+                <i class="fas fa-gamepad" aria-hidden="true"></i> <span>Jocs</span>
+            </a>
+            <a href="gestio.html" class="nav-item nav-gestio">
+                <i class="fas fa-tools" aria-hidden="true"></i> <span>Gestió</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
 
     <!-- Navegació & Idioma -->
-    <nav class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-emerald-100">
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm  border-b border-emerald-100">
         <div class="max-w-5xl mx-auto px-4 flex justify-between h-16 items-center">
             <a href="matematiques.html" class="flex items-center gap-2 text-slate-600 hover:text-emerald-600 font-semibold text-sm transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> 
@@ -227,11 +266,7 @@
         </div>
     </main>
 
-    <footer class="bg-white border-t border-slate-100 py-4 mt-auto">
-        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
-            <p>&copy; 2026 Jo Recursos · Eines didàctiques per a l'escola</p>
-        </div>
-    </footer>
+    
 
     <script>
         const I18N = {
@@ -599,5 +634,18 @@
             updateClock(720); // 12:00
         });
     </script>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p>Desenvolupat amb <i class="fas fa-heart footer-heart" aria-hidden="true"></i> per José Francisco Gil</p>
+        <div class="cc-license">
+            <a rel="license noopener" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">
+                <img alt="Llicència de Creative Commons" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png">
+            </a><br>
+            Aquesta obra està subjecta a una llicència de <a rel="license noopener" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">Reconeixement-NoComercial-CompartirIgual 4.0 Internacional de Creative Commons</a>.
+        </div>
+    </div>
+</footer>
+<script src="js/nav.js" defer></script>
 </body>
 </html>

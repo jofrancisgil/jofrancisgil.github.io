@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Piano Virtual - Jo Recursos</title>
-    <link rel="icon" type="image/png" href="IMG/logo.png">
+    <link rel="icon" type="image/png" href="img/logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         /* --- ESTILS GENERALS (Del teu codi original) --- */
@@ -352,25 +352,51 @@
             margin-bottom: 5px;
         }
     </style>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>body { margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; min-height: 100vh; } .app-content-shell { flex: 1; width: 100%; padding: 20px; box-sizing: border-box; }</style>
 </head>
 <body>
+<header class="glass-header">
+    <nav class="glass-nav" aria-label="Navegació principal">
+        <a href="index.html" class="nav-logo" title="Anar a l'inici">
+            <img src="img/logo-nofons.png" alt="Jo Recursos - Inici">
+        </a>
 
-    <!-- Navegació EXACTA -->
-    <nav>
-        <div class="nav-container">
-            <!-- Logo sense text -->
-            <a href="https://jofrancisgil.github.io/" class="logo">
-                <img src="https://jofrancisgil.github.io/img/logo-nofons.png" alt="Logo Repositori">
+        <button type="button" class="nav-toggle" aria-label="Obrir menú de navegació" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <div class="nav-links">
+            <a href="matematiques.html" class="nav-item nav-mates">
+                <i class="fas fa-calculator" aria-hidden="true"></i> <span>Mates</span>
             </a>
-            <div class="menu">
-                <a href="https://jofrancisgil.github.io/matematiques.html"><i class="fas fa-calculator"></i> Matemàtiques</a>
-                <a href="https://jofrancisgil.github.io/llengues.html"><i class="fas fa-comments"></i> Llengües</a>
-                <a href="https://jofrancisgil.github.io/medi.html"><i class="fas fa-globe-europe"></i> Medi</a>
-                <a href="https://jofrancisgil.github.io/jocs.html"><i class="fas fa-gamepad"></i> Jocs</a>
-                <a href="https://jofrancisgil.github.io/gestio.html"><i class="fas fa-tools"></i> Gestió</a>
-            </div>
+            <a href="llengues.html" class="nav-item nav-llengues">
+                <i class="fas fa-comments" aria-hidden="true"></i> <span>Llengües</span>
+            </a>
+            <a href="medi.html" class="nav-item nav-medi">
+                <i class="fas fa-globe-europe" aria-hidden="true"></i> <span>Medi</span>
+            </a>
+            <a href="musica.html" class="nav-item nav-musica">
+                <i class="fas fa-music" aria-hidden="true"></i> <span>Música</span>
+            </a>
+            <a href="art.html" class="nav-item nav-art">
+                <i class="fas fa-palette" aria-hidden="true"></i> <span>Art</span>
+            </a>
+            <a href="jocs.html" class="nav-item nav-jocs">
+                <i class="fas fa-gamepad" aria-hidden="true"></i> <span>Jocs</span>
+            </a>
+            <a href="gestio.html" class="nav-item nav-gestio">
+                <i class="fas fa-tools" aria-hidden="true"></i> <span>Gestió</span>
+            </a>
         </div>
     </nav>
+</header>
+
+<div class="app-content-shell">
+
+
+    <!-- Navegació EXACTA -->
+    
 
     <main>
         <!-- Hero Section -->
@@ -430,17 +456,7 @@
     </main>
 
     <!-- Footer EXACTE -->
-    <footer>
-        <div class="footer-content">
-            <p>Creat per Jo Francis Gil</p>
-            <div class="cc-license">
-                <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">
-                    <img alt="Llicència de Creative Commons" style="border-width:0" src="https://i.creativecommons.org/l/by-nc-sa/4.0/88x31.png" />
-                </a><br />
-                Aquesta obra està subjecta a una llicència de <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Reconeixement-NoComercial-CompartirIgual 4.0 Internacional de Creative Commons</a>.
-            </div>
-        </div>
-    </footer>
+    
 
     <!-- LÒGICA JS (Mantiguda intacta) -->
     <script>
@@ -581,5 +597,20 @@
             }
         });
     </script>
+
+</div>
+
+<footer class="site-footer">
+    <div class="footer-content">
+        <p>Desenvolupat amb <i class="fas fa-heart footer-heart" aria-hidden="true"></i> per José Francisco Gil</p>
+        <div class="cc-license">
+            <a rel="license noopener" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">
+                <img alt="Llicència de Creative Commons" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png">
+            </a><br>
+            Aquesta obra està subjecta a una llicència de <a rel="license noopener" href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">Reconeixement-NoComercial-CompartirIgual 4.0 Internacional de Creative Commons</a>.
+        </div>
+    </div>
+</footer>
+<script src="js/nav.js" defer></script>
 </body>
 </html>

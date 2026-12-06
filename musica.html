@@ -1,61 +1,27 @@
 ---
 layout: default
-title: Música
+title: Jo Recursos - Música
 ---
-<style>
-    /* Gradients ataronjats personalitzats per a Música */
-    .grad-musica-1 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); } /* Rosa ataronjat */
-    .grad-musica-2 { background: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%); } /* Taronja a lila */
-    .grad-musica-3 { background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); } /* Vermell a taronja */
 
-    /* Estils per a la capçalera (adaptant l'aspecte de medi.html) */
-    .musica-header {
-        text-align: center;
-        padding: 40px 20px;
-        margin-bottom: 30px;
-    }
-    
-    .musica-header h1 {
-        font-size: 3em;
-        color: #6a1b9a; /* Mantenim el color de la icona i el títol igual que al menú */
-        margin-bottom: 15px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-    }
-
-    .musica-header p {
-        font-size: 1.2em;
-        color: #666;
-        max-width: 800px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-</style>
-
-<!-- Encapçalament de Pàgina -->
-<div class="musica-header">
+<div class="hero-brutal hero-purple">
     <h1><i class="fas fa-music"></i> Recursos de Música</h1>
-    <p>Explora, crea i gaudeix aprenent música amb aquestes eines i jocs interactius.</p>
+    <p class="subtitle">
+        Explora, crea i gaudeix aprenent música amb aquestes eines i jocs interactius.
+    </p>
 </div>
 
-<!-- Graella de Recursos utilitzant 'grid-container' de default.html -->
-<div class="grid-container">
-    
+<div class="brutalist-grid">
     <!-- Endevina la Nota -->
-    <a href="endevinanota.html" class="card grad-musica-1">
+    <a href="endevinanota.html" class="card-brutal color-pink">
         <div class="card-icon"><i class="fas fa-compact-disc"></i></div>
         <h3>Endevina la Nota</h3>
-        <p>Posa a prova la teva oïda i pràctica la lectura de notes al pentagrama.</p>
+        <p>Posa a prova la teva oïda i practica la lectura de notes al pentagrama.</p>
     </a>
 
     <!-- Laboratori Musical -->
-    <a href="musiclab.html" class="card grad-musica-2">
+    <a href="musiclab.html" class="card-brutal color-purple">
         <div class="card-icon"><i class="fas fa-guitar"></i></div>
         <h3>Laboratori Musical</h3>
         <p>Experimenta amb els sons, crea i compon les teves pròpies melodies.</p>
     </a>
-
 </div>
