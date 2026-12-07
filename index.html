@@ -3,6 +3,127 @@ layout: default
 title: Jo Recursos - Inici
 ---
 
+<style>
+    /* =========================================
+       CARRUSEL AUTOMÀTIC BRUTALISTA (index.html)
+       ========================================= */
+    .carousel-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .carousel-header .title-brutal {
+        margin: 0;
+    }
+
+    .carousel-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .carousel-btn {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        width: 48px;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        font-weight: 900;
+        cursor: pointer;
+        transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .carousel-btn:hover {
+        background: #ffd166;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    .carousel-btn:active {
+        transform: translate(4px, 4px);
+        box-shadow: 0px 0px 0px #000000;
+    }
+
+    .carousel-viewport {
+        overflow: hidden;
+        padding: 6px 6px 16px 2px;
+        margin-bottom: 18px;
+    }
+
+    .carousel-track {
+        display: flex;
+        gap: 28px;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+    }
+
+    .carousel-slide {
+        flex: 0 0 calc((100% - 56px) / 3);
+        min-width: 0;
+        display: flex;
+    }
+
+    .carousel-slide .card-brutal {
+        width: 100%;
+    }
+
+    @media (max-width: 960px) {
+        .carousel-slide {
+            flex: 0 0 calc((100% - 28px) / 2);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .carousel-slide {
+            flex: 0 0 100%;
+        }
+    }
+
+    .card-badge {
+        display: inline-block;
+        background: #000000;
+        color: #ffd166;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .carousel-dots {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 64px;
+    }
+
+    .carousel-dot {
+        width: 16px;
+        height: 16px;
+        border: 3px solid #000000;
+        background: #ffffff;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .carousel-dot.active {
+        background: #ef476f;
+        transform: scale(1.2);
+    }
+</style>
+
 <!-- Hero Section -->
 <div class="hero-brutal hero-home">
     <h1>
@@ -11,56 +132,281 @@ title: Jo Recursos - Inici
         Diverteix-te.
     </h1>
     <p class="subtitle">
-        Eines digitals, jocs interactius i generadors automàtics amb intel·ligència artificial.
+        Eines digitals, simuladors visuals i jocs interactius per aprendre i ensenyar a l'aula.
     </p>
 </div>
 
-<!-- SECCIÓ: Eines IA -->
-<h2 class="title-brutal title-ai"><i class="fas fa-robot"></i> Eines IA</h2>
-<div class="brutalist-grid">
-    <a href="https://ai.studio/apps/fea50fe4-0ef7-436e-8ca4-e6d2aeef7190?fullscreenApplet=true" target="_blank" rel="noopener" class="card-brutal color-pink">
-        <div class="card-icon"><i class="fas fa-file-alt"></i></div>
-        <h3>Informes IA</h3>
-        <p>Generació d'informes educatius automàtics.</p>
-    </a>
-
-    <a href="https://gemini.google.com/share/58012cfecab2" target="_blank" rel="noopener" class="card-brutal color-blue">
-        <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
-        <h3>Rúbriques IA</h3>
-        <p>Creació instantània de rúbriques d'avaluació.</p>
-    </a>
-
-    <a href="https://ai.studio/apps/69ac3192-96c0-4117-95b5-5f2cef1d3169?fullscreenApplet=true" target="_blank" rel="noopener" class="card-brutal color-orange">
-        <div class="card-icon"><i class="fas fa-book-reader"></i></div>
-        <h3>Comprensions</h3>
-        <p>Genera textos i preguntes al moment.</p>
-    </a>
+<!-- SECCIÓ 1: CARRUSEL AUTOMÀTIC D'APPS DESTACADES -->
+<div class="carousel-header">
+    <h2 class="title-brutal title-ai"><i class="fas fa-bolt"></i> Apps Destacades</h2>
+    <div class="carousel-controls">
+        <button type="button" class="carousel-btn" id="car-prev" aria-label="Anterior">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <button type="button" class="carousel-btn" id="car-pause" aria-label="Pausar carrusel" title="Pausar / Reproduir">
+            <i class="fas fa-pause"></i>
+        </button>
+        <button type="button" class="carousel-btn" id="car-next" aria-label="Següent">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
 </div>
 
-<!-- SECCIÓ: Top Eines i Jocs -->
-<h2 class="title-brutal title-top"><i class="fas fa-star"></i> Top Jocs</h2>
+<div class="carousel-viewport" id="featured-carousel">
+    <div class="carousel-track" id="carousel-track">
+        <div class="carousel-slide">
+            <a href="cos-huma.html" class="card-brutal color-pink">
+                <span class="card-badge">Medi</span>
+                <div class="card-icon"><i class="fas fa-heartbeat"></i></div>
+                <h3>Cos Humà Animat</h3>
+                <p>Models interactius del cor, pulmons, digestió i músculs amb quiz i fitxes mudes.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="sistema-solar.html" class="card-brutal color-purple">
+                <span class="card-badge">Medi</span>
+                <div class="card-icon"><i class="fas fa-rocket"></i></div>
+                <h3>Sistema Solar</h3>
+                <p>Simulador orbital animat dels 8 planetes, fases lunars dia a dia i quiz espacial.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="laboratoricolor.html" class="card-brutal color-yellow">
+                <span class="card-badge">Art</span>
+                <div class="card-icon"><i class="fas fa-fill-drip"></i></div>
+                <h3>Laboratori del Color</h3>
+                <p>Barreja pigments primaris, descobreix harmonies cromàtiques i supera el repte.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="https://jofrancisgil.github.io/irregularverbsgame/" target="_blank" rel="noopener" class="card-brutal color-blue">
+                <span class="card-badge">Llengües · English</span>
+                <div class="card-icon"><i class="fas fa-language"></i></div>
+                <h3>Irregular Verbs Game</h3>
+                <p>Practica els verbs irregulars en anglès jugant de manera dinàmica i divertida.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="geometrylab.html" class="card-brutal color-green">
+                <span class="card-badge">Mates</span>
+                <div class="card-icon"><i class="fas fa-shapes"></i></div>
+                <h3>Geometry Lab</h3>
+                <p>Laboratori interactiu 2D i 3D per experimentar amb polígons, àrees i políedres.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="simetria.html" class="card-brutal color-orange">
+                <span class="card-badge">Art</span>
+                <div class="card-icon"><i class="fas fa-snowflake"></i></div>
+                <h3>Simetria i Mandales</h3>
+                <p>Pissarra digital amb eixos de simetria i plantilles a mitges imprimibles.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="medi-ambient.html" class="card-brutal color-teal">
+                <span class="card-badge">Medi</span>
+                <div class="card-icon"><i class="fas fa-tint"></i></div>
+                <h3>Aigua i Sostenibilitat</h3>
+                <p>Simulador del cicle de l'aigua, repte de reciclatge i ciutat amb energies netes.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="pixelart.html" class="card-brutal color-pink">
+                <span class="card-badge">Art</span>
+                <div class="card-icon"><i class="fas fa-th"></i></div>
+                <h3>Taller de Pixel Art</h3>
+                <p>Dibuixa amb quadrícula i coordenades o genera fitxes de "Pinta per Números".</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="caixes.html" class="card-brutal color-blue">
+                <span class="card-badge">Mates</span>
+                <div class="card-icon"><i class="fas fa-box-open"></i></div>
+                <h3>Caixes Secretes</h3>
+                <p>Descobreix què hi ha dins de cada caixa practicant càlcul mental ràpid.</p>
+            </a>
+        </div>
+
+        <div class="carousel-slide">
+            <a href="repteart.html" class="card-brutal color-orange">
+                <span class="card-badge">Art</span>
+                <div class="card-icon"><i class="fas fa-dice"></i></div>
+                <h3>Dau Artístic</h3>
+                <p>Generador de propostes creatives per a l'aula amb temporitzador integrat.</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="carousel-dots" id="carousel-dots" aria-label="Pàgines del carrusel"></div>
+
+<!-- SECCIÓ 2: EXPLORA PER ÀREES -->
+<h2 class="title-brutal title-top"><i class="fas fa-compass"></i> Explora per Àrees</h2>
 <div class="brutalist-grid">
-    <a href="irreggularverbs.html" class="card-brutal color-green">
-        <div class="card-icon"><i class="fas fa-language"></i></div>
-        <h3>Verbs</h3>
-        <p>Practica verbs irregulars en anglès.</p>
-    </a>
-
-    <a href="geometrylab.html" class="card-brutal color-purple">
-        <div class="card-icon"><i class="fas fa-shapes"></i></div>
-        <h3>Geometria</h3>
-        <p>Experimenta i juga amb les formes.</p>
-    </a>
-
-    <a href="caixes.html" class="card-brutal color-blue">
-        <div class="card-icon"><i class="fas fa-box-open"></i></div>
-        <h3>Caixes</h3>
-        <p>Joc de càlcul i operacions amagades.</p>
-    </a>
-
-    <a href="xifresilletres.html" class="card-brutal color-orange">
+    <a href="matematiques.html" class="card-brutal color-pink">
         <div class="card-icon"><i class="fas fa-calculator"></i></div>
-        <h3>Xifres</h3>
-        <p>Posa a prova la teva agilitat mental.</p>
+        <h3>Matemàtiques</h3>
+        <p>Càlcul mental, sudokus, geometria 3D, rellotge, màquina de funcions i operacions.</p>
+    </a>
+
+    <a href="llengues.html" class="card-brutal color-orange">
+        <div class="card-icon"><i class="fas fa-comments"></i></div>
+        <h3>Llengües</h3>
+        <p>Recursos interactius de Català, Castellano i English: vocabulari, frases i verbs.</p>
+    </a>
+
+    <a href="medi.html" class="card-brutal color-green">
+        <div class="card-icon"><i class="fas fa-globe-europe"></i></div>
+        <h3>Medi</h3>
+        <p>Cos humà animat, Sistema Solar, ecosistemes, història, geografia i sostenibilitat.</p>
+    </a>
+
+    <a href="musica.html" class="card-brutal color-purple">
+        <div class="card-icon"><i class="fas fa-music"></i></div>
+        <h3>Música</h3>
+        <p>Entrena l'oïda amb Endevina la Nota i crea melodies al Laboratori Musical.</p>
+    </a>
+
+    <a href="art.html" class="card-brutal color-yellow">
+        <div class="card-icon"><i class="fas fa-palette"></i></div>
+        <h3>Art</h3>
+        <p>Laboratori del color, simetria i mandales, pixel art, dau artístic i grans artistes.</p>
+    </a>
+
+    <a href="jocs.html" class="card-brutal color-blue">
+        <div class="card-icon"><i class="fas fa-gamepad"></i></div>
+        <h3>Jocs</h3>
+        <p>El penjat, sopes de lletres, bingo educatiu, sudokus i xifres i lletres.</p>
+    </a>
+
+    <a href="gestio.html" class="card-brutal color-gray">
+        <div class="card-icon"><i class="fas fa-tools"></i></div>
+        <h3>Gestió d'Aula</h3>
+        <p>Rellotge i temporitzador, grups aleatoris, caixa d'eines ràpides i generador QR.</p>
     </a>
 </div>
+
+<script>
+(function () {
+    var track = document.getElementById('carousel-track');
+    var viewport = document.getElementById('featured-carousel');
+    var dotsBox = document.getElementById('carousel-dots');
+    var btnPrev = document.getElementById('car-prev');
+    var btnNext = document.getElementById('car-next');
+    var btnPause = document.getElementById('car-pause');
+    if (!track || !viewport) return;
+
+    var slides = Array.prototype.slice.call(track.children);
+    var currentIndex = 0;
+    var isPaused = false;
+    var autoTimer = null;
+
+    function getVisibleCount() {
+        if (window.innerWidth <= 640) return 1;
+        if (window.innerWidth <= 960) return 2;
+        return 3;
+    }
+
+    function getMaxIndex() {
+        return Math.max(0, slides.length - getVisibleCount());
+    }
+
+    function buildDots() {
+        dotsBox.innerHTML = '';
+        var totalPositions = getMaxIndex() + 1;
+        for (var i = 0; i < totalPositions; i++) {
+            (function (idx) {
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'carousel-dot' + (idx === currentIndex ? ' active' : '');
+                dot.setAttribute('aria-label', 'Anar a la posició ' + (idx + 1));
+                dot.onclick = function () {
+                    goTo(idx);
+                    restartAuto();
+                };
+                dotsBox.appendChild(dot);
+            })(i);
+        }
+    }
+
+    function updatePosition() {
+        var maxIdx = getMaxIndex();
+        if (currentIndex > maxIdx) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = maxIdx;
+
+        var slideWidth = slides[0].getBoundingClientRect().width;
+        var gap = 28;
+        track.style.transform = 'translateX(-' + (currentIndex * (slideWidth + gap)) + 'px)';
+
+        Array.prototype.forEach.call(dotsBox.children, function (d, i) {
+            d.classList.toggle('active', i === currentIndex);
+        });
+    }
+
+    function goTo(idx) {
+        var maxIdx = getMaxIndex();
+        if (idx > maxIdx) currentIndex = 0;
+        else if (idx < 0) currentIndex = maxIdx;
+        else currentIndex = idx;
+        updatePosition();
+    }
+
+    function startAuto() {
+        stopAuto();
+        if (!isPaused) {
+            autoTimer = setInterval(function () {
+                goTo(currentIndex + 1);
+            }, 4000);
+        }
+    }
+
+    function stopAuto() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+    }
+
+    function restartAuto() {
+        stopAuto();
+        startAuto();
+    }
+
+    btnNext.addEventListener('click', function () {
+        goTo(currentIndex + 1);
+        restartAuto();
+    });
+
+    btnPrev.addEventListener('click', function () {
+        goTo(currentIndex - 1);
+        restartAuto();
+    });
+
+    btnPause.addEventListener('click', function () {
+        isPaused = !isPaused;
+        btnPause.innerHTML = isPaused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
+        if (isPaused) stopAuto();
+        else startAuto();
+    });
+
+    viewport.addEventListener('mouseenter', stopAuto);
+    viewport.addEventListener('mouseleave', startAuto);
+
+    window.addEventListener('resize', function () {
+        buildDots();
+        updatePosition();
+    });
+
+    buildDots();
+    updatePosition();
+    startAuto();
+})();
+</script>
