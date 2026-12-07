@@ -1,0 +1,932 @@
+---
+layout: default
+title: Jo Recursos - Laboratori d'Accentuació
+---
+
+<style>
+    .lang-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .top-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .lang-switch,
+    .level-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .switch-btn,
+    .tab-btn {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 16px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.94rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .switch-btn.active { background: #ef476f; color: #ffffff; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+    .switch-btn.active-esp { background: #118ab2; color: #ffffff; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+    .tab-btn.active { background: #ffd166; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+
+    .accent-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 28px 24px;
+        margin-bottom: 36px;
+    }
+
+    .stats-strip {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 3px dashed #000000;
+    }
+
+    .stat-badge {
+        display: inline-block;
+        border: 3px solid #000000;
+        background: #b7e4c7;
+        padding: 6px 12px;
+        font-weight: 900;
+        font-size: 0.9rem;
+    }
+
+    .deck-badge {
+        background: #a2d2ff;
+    }
+
+    .level-view { display: none; }
+    .level-view.active { display: block; }
+
+    /* NIVELL 1: SEPARADOR DE SÍL·LABES */
+    .word-stage {
+        border: 4px solid #000000;
+        background: #fdfdfd;
+        padding: 28px 18px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .letter-builder {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        margin: 14px 0;
+    }
+
+    .char-tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1.7rem, 4vw, 2.6rem);
+        font-weight: 900;
+        text-transform: uppercase;
+        background: #ffe6a7;
+        border: 3px solid #000000;
+        padding: 8px 12px;
+        min-width: 44px;
+    }
+
+    .gap-btn {
+        width: 24px;
+        height: 52px;
+        background: #ffffff;
+        border: 3px dashed #999999;
+        cursor: pointer;
+        font-weight: 900;
+        font-size: 1.2rem;
+        color: #000000;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 2px;
+        transition: background-color 0.12s ease;
+    }
+
+    .gap-btn:hover { background: #a2d2ff; border-color: #000; }
+    .gap-btn.cut {
+        width: 32px;
+        background: #ef476f;
+        color: #ffffff;
+        border: 3px solid #000000;
+    }
+
+    .syllable-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        margin: 18px 0;
+    }
+
+    .syl-pill {
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 5px 5px 0px #000000;
+        padding: 14px 24px;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.5rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .syl-pill:hover { background: #ffd166; transform: translate(-2px, -2px); box-shadow: 7px 7px 0px #000; }
+    .syl-pill.tonic-mark { background: #ffd166; text-decoration: underline; text-decoration-thickness: 4px; }
+    .syl-pill.ok { background: #b7e4c7; }
+    .syl-pill.bad { background: #ffb3c6; }
+
+    /* NIVELL 2 */
+    .choice-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+        margin: 16px 0;
+    }
+
+    .choice-btn {
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px 12px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 1rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .choice-btn.selected {
+        background: #a2d2ff;
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0px #000000;
+    }
+
+    /* NIVELL 3 */
+    .sub-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .sub-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 8px 14px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .sub-btn.active { background: #cdb4db; transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000; }
+
+    .target-word-display {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 900;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin: 14px 0;
+    }
+
+    .target-char-hi {
+        display: inline-block;
+        background: #ffd166;
+        border: 4px solid #000000;
+        padding: 2px 10px;
+        margin: 0 2px;
+    }
+
+    .diacritic-sentence {
+        font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+        font-weight: 900;
+        line-height: 1.5;
+        background: #ffe6a7;
+        border: 4px solid #000000;
+        padding: 20px;
+        margin: 14px 0;
+    }
+
+    .feedback-box {
+        border: 4px solid #000000;
+        padding: 14px 16px;
+        margin-top: 16px;
+        font-weight: 900;
+        line-height: 1.45;
+        display: none;
+    }
+
+    .feedback-box.visible { display: block; }
+    .feedback-box.ok { background: #b7e4c7; }
+    .feedback-box.bad { background: #ffb3c6; }
+
+    /* XULETA DE NORMES */
+    .rules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .rule-card {
+        border: 4px solid #000000;
+        box-shadow: 6px 6px 0px #000000;
+        padding: 18px;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .rule-card h3 {
+        margin: 0 0 10px 0;
+        text-transform: uppercase;
+        font-weight: 900;
+        border-bottom: 3px solid #000;
+        padding-bottom: 6px;
+    }
+
+    .diacritic-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    .diacritic-table th,
+    .diacritic-table td {
+        border: 3px solid #000000;
+        padding: 9px 10px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .diacritic-table th {
+        background: #000000;
+        color: #ffffff;
+        text-transform: uppercase;
+    }
+
+    /* FITXA IMPRIMIBLE */
+    .print-sheet { display: none; }
+
+    @media print {
+        .no-print { display: none !important; }
+        .print-sheet { display: block !important; }
+        .print-item {
+            border: 2px solid #000;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            page-break-inside: avoid;
+        }
+        .print-answers {
+            margin-top: 20px;
+            border-top: 3px dashed #000;
+            padding-top: 12px;
+            page-break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="lang-app-bar no-print">
+    <a href="llengues.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> <span id="ui-back">Tornar a Llengües</span>
+    </a>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+        <label style="font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px; background:#fff; border:3px solid #000; padding:8px 12px;">
+            <input type="checkbox" id="chk-print-key" checked> <span id="ui-print-key">Incloure Solucionari</span>
+        </label>
+        <button type="button" class="btn-brutal" onclick="printAccentWorksheet()">
+            <i class="fas fa-print"></i> <span id="ui-print">Imprimir Fitxa</span>
+        </button>
+    </div>
+</div>
+
+<div class="hero-brutal hero-green no-print" style="margin-bottom: 28px; padding: 30px 28px;">
+    <h1><i class="fas fa-spell-check"></i> <span id="ui-hero-title">Laboratori d'Accentuació</span></h1>
+    <p class="subtitle" id="ui-hero-sub">
+        Aprèn a separar síl·labes, trobar la síl·laba tònica, classificar paraules i dominar accents i diacrítics en 3 nivells.
+    </p>
+</div>
+
+<div class="top-controls no-print">
+    <div class="lang-switch" role="group" aria-label="Idioma">
+        <button type="button" class="switch-btn active" id="lang-cat" onclick="setLang('cat')">Català</button>
+        <button type="button" class="switch-btn" id="lang-esp" onclick="setLang('esp')">Castellano</button>
+    </div>
+
+    <div class="level-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-n1" onclick="setLevel('n1', this)">Nivell 1: Síl·labes</button>
+        <button type="button" class="tab-btn" id="tab-n2" onclick="setLevel('n2', this)">Nivell 2: Agudes/Planes</button>
+        <button type="button" class="tab-btn" id="tab-n3" onclick="setLevel('n3', this)">Nivell 3: Avançat</button>
+        <button type="button" class="tab-btn" id="tab-rules" onclick="setLevel('rules', this)"><i class="fas fa-book"></i> <span id="ui-rules-btn">Xuleta</span></button>
+    </div>
+</div>
+
+<div class="accent-panel no-print">
+    <div class="stats-strip" id="stats-strip">
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <span class="stat-badge deck-badge" id="deck-progress">Paraula 1 / 30 · Sense repetir</span>
+            <span class="stat-badge">Encerts: <span id="acc-score">0</span></span>
+            <span class="stat-badge" style="background:#ffe6a7;">Ratxa: <span id="acc-streak">0</span></span>
+        </div>
+        <button type="button" class="btn-brutal btn-brutal-secondary" style="padding:8px 14px; font-size:0.85rem;" onclick="nextItem()">
+            <i class="fas fa-forward"></i> <span id="ui-skip">Següent</span>
+        </button>
+    </div>
+
+    <!-- NIVELL 1 -->
+    <section id="view-n1" class="level-view active">
+        <div id="n1-step-label" style="font-weight:900; text-transform:uppercase; font-size:1.1rem; margin-bottom:10px;"></div>
+        <div class="word-stage">
+            <div id="n1-emoji" style="font-size:3rem;">🏠</div>
+            <div id="n1-builder" class="letter-builder"></div>
+            <div id="n1-tonic-box" style="display:none;">
+                <p id="n1-tonic-ask" style="font-weight:900; margin:10px 0;"></p>
+                <div id="n1-syl-pills" class="syllable-pills"></div>
+            </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <button type="button" class="btn-brutal" id="n1-check-btn" onclick="checkN1Syllables()">
+                <i class="fas fa-check"></i> <span id="ui-check-syl">Comprovar Síl·labes</span>
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" id="n1-hint-btn" onclick="showN1Hint()">
+                <i class="fas fa-lightbulb"></i> Pista
+            </button>
+        </div>
+        <div id="n1-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- NIVELL 2 -->
+    <section id="view-n2" class="level-view">
+        <div class="word-stage">
+            <div style="font-weight:900; text-transform:uppercase; margin-bottom:10px;" id="n2-instr"></div>
+            <div id="n2-syllables" class="syllable-pills"></div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <strong style="text-transform:uppercase;" id="n2-lbl-type">1. Quin tipus de paraula és?</strong>
+            <div class="choice-grid">
+                <button type="button" class="choice-btn" id="n2-type-aguda" onclick="pickN2Type('aguda', this)">Aguda</button>
+                <button type="button" class="choice-btn" id="n2-type-plana" onclick="pickN2Type('plana', this)">Plana</button>
+                <button type="button" class="choice-btn" id="n2-type-esdruixola" onclick="pickN2Type('esdruixola', this)">Esdrúixola</button>
+            </div>
+        </div>
+        <div style="margin-bottom:16px;">
+            <strong style="text-transform:uppercase;" id="n2-lbl-acc">2. Porta accent gràfic?</strong>
+            <div class="choice-grid">
+                <button type="button" class="choice-btn" id="n2-acc-yes" onclick="pickN2Acc(true, this)">Sí, porta accent</button>
+                <button type="button" class="choice-btn" id="n2-acc-no" onclick="pickN2Acc(false, this)">No porta accent</button>
+            </div>
+        </div>
+        <button type="button" class="btn-brutal" onclick="checkN2()">
+            <i class="fas fa-check"></i> <span id="ui-check-n2">Comprovar</span>
+        </button>
+        <div id="n2-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- NIVELL 3 -->
+    <section id="view-n3" class="level-view">
+        <div class="sub-tabs">
+            <button type="button" class="sub-btn active" id="n3-sub-acc" onclick="setN3Sub('accents', this)"></button>
+            <button type="button" class="sub-btn" id="n3-sub-dia" onclick="setN3Sub('diacritics', this)"></button>
+        </div>
+
+        <div id="n3-acc-panel" class="word-stage">
+            <p style="font-weight:900; margin:0 0 8px 0;" id="n3-acc-instr"></p>
+            <div id="n3-word-display" class="target-word-display"></div>
+            <div id="n3-acc-choices" class="syllable-pills"></div>
+        </div>
+
+        <div id="n3-dia-panel" style="display:none;">
+            <p style="font-weight:900; margin:0 0 8px 0;" id="n3-dia-instr"></p>
+            <div id="n3-dia-sentence" class="diacritic-sentence"></div>
+            <div id="n3-dia-choices" class="syllable-pills"></div>
+        </div>
+
+        <div id="n3-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- XULETA DE NORMES -->
+    <section id="view-rules" class="level-view">
+        <div id="rules-content"></div>
+    </section>
+</div>
+
+<!-- FITXA IMPRIMIBLE -->
+<div id="print-sheet" class="print-sheet"></div>
+
+<script src="js/accentuacio-db.js"></script>
+<script>
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var lang = params.get('lang') === 'esp' ? 'esp' : 'cat';
+    var level = 'n1';
+    var n3Sub = 'accents';
+    var score = 0;
+    var streak = 0;
+
+    var decks = {};
+    var currentItem = null;
+    var cuts = [];
+    var n1Step = 1;
+    var n2SelType = null;
+    var n2SelAcc = null;
+    var n2Locked = false;
+    var n3Locked = false;
+
+    var I18N = {
+        cat: {
+            back: "Tornar a Llengües",
+            print: "Imprimir Fitxa",
+            printKey: "Incloure Solucionari",
+            heroTitle: "Laboratori d'Accentuació",
+            heroSub: "Aprèn a separar síl·labes, trobar la síl·laba tònica, classificar paraules i dominar accents i diacrítics en 3 nivells.",
+            rulesBtn: "Xuleta",
+            skip: "Següent",
+            tN1: "Nivell 1: Síl·labes",
+            tN2: "Nivell 2: Agudes/Planes",
+            tN3: "Nivell 3: Avançat",
+            n1Step1: "Pas 1: Fes clic entre les lletres per tallar les síl·labes",
+            n1Step2: "Pas 2: Ara clica la síl·laba TÒNICA (la que sona més fort)!",
+            n1Ask: "Quina és la síl·laba tònica?",
+            checkSyl: "Comprovar Síl·labes",
+            n2Instr: "La síl·laba marcada en groc és la tònica. Classifica la paraula:",
+            n2Type: "1. Quin tipus de paraula és?",
+            n2Acc: "2. Porta accent gràfic?",
+            plana: "Plana",
+            esdruixola: "Esdrúixola",
+            accYes: "Sí, porta accent",
+            accNo: "No porta accent",
+            checkBtn: "Comprovar",
+            n3SubAcc: "Accents oberts/tancats i dièresi",
+            n3SubDia: "Accents diacrítics (IEC)",
+            n3AccInstr: "Tria l'opció correcta per a la vocal marcada:",
+            n3DiaInstr: "Tria la paraula correcta per completar la frase:",
+            wordLabel: "Paraula",
+            noRepeat: "Sense repetir"
+        },
+        esp: {
+            back: "Volver a Lenguas",
+            print: "Imprimir Ficha",
+            printKey: "Incluir Solucionario",
+            heroTitle: "Laboratorio de Acentuación",
+            heroSub: "Aprende a separar sílabas, encontrar la sílaba tónica, clasificar palabras y dominar hiatos y tilde diacrítica.",
+            rulesBtn: "Chuleta",
+            skip: "Siguiente",
+            tN1: "Nivel 1: Sílabas",
+            tN2: "Nivel 2: Agudas/Llanas",
+            tN3: "Nivel 3: Avanzado",
+            n1Step1: "Paso 1: Haz clic entre las letras para separar las sílabas",
+            n1Step2: "Paso 2: ¡Ahora haz clic en la sílaba TÓNICA (la más fuerte)!",
+            n1Ask: "¿Cuál es la sílaba tónica?",
+            checkSyl: "Comprobar Sílabas",
+            n2Instr: "La sílaba marcada en amarillo es la tónica. Clasifica la palabra:",
+            n2Type: "1. ¿Qué tipo de palabra es?",
+            n2Acc: "2. ¿Lleva tilde?",
+            plana: "Llana",
+            esdruixola: "Esdrújula",
+            accYes: "Sí, lleva tilde",
+            accNo: "No lleva tilde",
+            checkBtn: "Comprobar",
+            n3SubAcc: "Hiatos, diptongos y diéresis",
+            n3SubDia: "Tilde diacrítica (RAE)",
+            n3AccInstr: "Elige la opción correcta para la vocal marcada:",
+            n3DiaInstr: "Elige la palabra correcta para completar la frase:",
+            wordLabel: "Palabra",
+            noRepeat: "Sin repetir"
+        }
+    };
+
+    function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function drawFromDeck(key, sourceArr) {
+        if (!decks[key] || decks[key].index >= decks[key].items.length) {
+            decks[key] = { items: shuffle(sourceArr), index: 0 };
+        }
+        var d = decks[key];
+        var item = d.items[d.index];
+        d.index++;
+        var t = I18N[lang];
+        document.getElementById('deck-progress').textContent =
+            t.wordLabel + ' ' + d.index + ' / ' + d.items.length + ' · ' + t.noRepeat;
+        return item;
+    }
+
+    function updateTexts() {
+        var t = I18N[lang];
+        document.getElementById('ui-back').textContent = t.back;
+        document.getElementById('ui-print').textContent = t.print;
+        document.getElementById('ui-print-key').textContent = t.printKey;
+        document.getElementById('ui-hero-title').textContent = t.heroTitle;
+        document.getElementById('ui-hero-sub').textContent = t.heroSub;
+        document.getElementById('ui-rules-btn').textContent = t.rulesBtn;
+        document.getElementById('ui-skip').textContent = t.skip;
+        document.getElementById('tab-n1').textContent = t.tN1;
+        document.getElementById('tab-n2').textContent = t.tN2;
+        document.getElementById('tab-n3').textContent = t.tN3;
+        document.getElementById('n1-tonic-ask').textContent = t.n1Ask;
+        document.getElementById('ui-check-syl').textContent = t.checkSyl;
+        document.getElementById('n2-instr').textContent = t.n2Instr;
+        document.getElementById('n2-lbl-type').textContent = t.n2Type;
+        document.getElementById('n2-lbl-acc').textContent = t.n2Acc;
+        document.getElementById('n2-type-plana').textContent = t.plana;
+        document.getElementById('n2-type-esdruixola').textContent = t.esdruixola;
+        document.getElementById('n2-acc-yes').textContent = t.accYes;
+        document.getElementById('n2-acc-no').textContent = t.accNo;
+        document.getElementById('ui-check-n2').textContent = t.checkBtn;
+        document.getElementById('n3-sub-acc').textContent = t.n3SubAcc;
+        document.getElementById('n3-sub-dia').textContent = t.n3SubDia;
+        document.getElementById('n3-acc-instr').textContent = t.n3AccInstr;
+        document.getElementById('n3-dia-instr').textContent = t.n3DiaInstr;
+
+        document.getElementById('lang-cat').className = 'switch-btn' + (lang === 'cat' ? ' active' : '');
+        document.getElementById('lang-esp').className = 'switch-btn' + (lang === 'esp' ? ' active-esp' : '');
+    }
+
+    function addScore(ok) {
+        if (ok) {
+            score++;
+            streak++;
+        } else {
+            streak = 0;
+        }
+        document.getElementById('acc-score').textContent = score;
+        document.getElementById('acc-streak').textContent = streak;
+    }
+
+    // --- NIVELL 1 ---
+    function loadN1() {
+        currentItem = drawFromDeck(lang + '-n1', window.ACCENTUACIO_DB[lang].n1);
+        n1Step = 1;
+        var letters = currentItem.word.split('');
+        cuts = new Array(letters.length - 1).fill(false);
+        document.getElementById('n1-emoji').textContent = currentItem.emoji;
+        document.getElementById('n1-step-label').textContent = I18N[lang].n1Step1;
+        document.getElementById('n1-builder').style.display = 'inline-flex';
+        document.getElementById('n1-tonic-box').style.display = 'none';
+        document.getElementById('n1-check-btn').style.display = 'inline-flex';
+        document.getElementById('n1-hint-btn').style.display = 'inline-flex';
+        var fb = document.getElementById('n1-feedback');
+        fb.className = 'feedback-box';
+        renderN1Builder();
+    }
+
+    function renderN1Builder() {
+        var box = document.getElementById('n1-builder');
+        box.innerHTML = '';
+        var letters = currentItem.word.split('');
+        letters.forEach(function (ch, idx) {
+            var tile = document.createElement('span');
+            tile.className = 'char-tile';
+            tile.textContent = ch;
+            box.appendChild(tile);
+            if (idx < letters.length - 1) {
+                var gap = document.createElement('button');
+                gap.type = 'button';
+                gap.className = 'gap-btn' + (cuts[idx] ? ' cut' : '');
+                gap.textContent = cuts[idx] ? '|' : '·';
+                gap.onclick = function () {
+                    cuts[idx] = !cuts[idx];
+                    renderN1Builder();
+                };
+                box.appendChild(gap);
+            }
+        });
+    }
+
+    window.checkN1Syllables = function () {
+        var expected = [];
+        var pos = 0;
+        for (var i = 0; i < currentItem.syllables.length - 1; i++) {
+            pos += currentItem.syllables[i].length;
+            expected.push(pos - 1);
+        }
+        var userCuts = [];
+        cuts.forEach(function (v, i) { if (v) userCuts.push(i); });
+
+        var fb = document.getElementById('n1-feedback');
+        if (JSON.stringify(expected) === JSON.stringify(userCuts)) {
+            n1Step = 2;
+            fb.className = 'feedback-box ok visible';
+            fb.textContent = (lang === 'cat' ? 'Molt bé! Síl·labes: ' : '¡Muy bien! Sílabas: ') + currentItem.syllables.join(' - ').toUpperCase();
+            showN1TonicStep();
+        } else {
+            addScore(false);
+            fb.className = 'feedback-box bad visible';
+            fb.textContent = (lang === 'cat' ? 'No del tot! Torna-ho a provar o prem Pista.' : '¡Casi! Inténtalo de nuevo o pulsa Pista.');
+        }
+    };
+
+    function showN1TonicStep() {
+        document.getElementById('n1-step-label').textContent = I18N[lang].n1Step2;
+        document.getElementById('n1-builder').style.display = 'none';
+        document.getElementById('n1-check-btn').style.display = 'none';
+        document.getElementById('n1-hint-btn').style.display = 'none';
+        document.getElementById('n1-tonic-box').style.display = 'block';
+
+        var pills = document.getElementById('n1-syl-pills');
+        pills.innerHTML = '';
+        var locked = false;
+        currentItem.syllables.forEach(function (syl, idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'syl-pill';
+            b.textContent = syl;
+            b.onclick = function () {
+                if (locked) return;
+                locked = true;
+                var fb = document.getElementById('n1-feedback');
+                if (idx === currentItem.tonic) {
+                    b.classList.add('ok');
+                    addScore(true);
+                    fb.className = 'feedback-box ok visible';
+                    fb.textContent = '🎉 ' + (lang === 'cat' ? 'EXACTE! ' : '¡EXACTO! ') + currentItem.hint;
+                    setTimeout(loadN1, 1600);
+                } else {
+                    b.classList.add('bad');
+                    pills.children[currentItem.tonic].classList.add('ok');
+                    addScore(false);
+                    fb.className = 'feedback-box bad visible';
+                    fb.textContent = (lang === 'cat' ? 'La tònica era "' : 'La tónica era "') + currentItem.syllables[currentItem.tonic].toUpperCase() + '". ' + currentItem.hint;
+                }
+            };
+            pills.appendChild(b);
+        });
+    }
+
+    window.showN1Hint = function () {
+        var fb = document.getElementById('n1-feedback');
+        fb.className = 'feedback-box ok visible';
+        fb.textContent = '💡 ' + (lang === 'cat' ? 'Té ' + currentItem.syllables.length + ' síl·labes! Pista: ' : '¡Tiene ' + currentItem.syllables.length + ' sílabas! Pista: ') + currentItem.hint;
+    };
+
+    // --- NIVELL 2 ---
+    function loadN2() {
+        currentItem = drawFromDeck(lang + '-n2', window.ACCENTUACIO_DB[lang].n2);
+        n2SelType = null;
+        n2SelAcc = null;
+        n2Locked = false;
+        document.querySelectorAll('#view-n2 .choice-btn').forEach(function (b) { b.classList.remove('selected'); });
+        document.getElementById('n2-feedback').className = 'feedback-box';
+
+        var box = document.getElementById('n2-syllables');
+        box.innerHTML = '';
+        currentItem.syllables.forEach(function (s, i) {
+            var sp = document.createElement('span');
+            sp.className = 'syl-pill' + (i === currentItem.tonic ? ' tonic-mark' : '');
+            sp.style.cursor = 'default';
+            sp.textContent = s;
+            box.appendChild(sp);
+        });
+    }
+
+    window.pickN2Type = function (val, btn) {
+        if (n2Locked) return;
+        n2SelType = val;
+        ['aguda', 'plana', 'esdruixola'].forEach(function (t) {
+            document.getElementById('n2-type-' + t).classList.remove('selected');
+        });
+        btn.classList.add('selected');
+    };
+
+    window.pickN2Acc = function (val, btn) {
+        if (n2Locked) return;
+        n2SelAcc = val;
+        document.getElementById('n2-acc-yes').classList.remove('selected');
+        document.getElementById('n2-acc-no').classList.remove('selected');
+        btn.classList.add('selected');
+    };
+
+    window.checkN2 = function () {
+        var fb = document.getElementById('n2-feedback');
+        if (n2SelType === null || n2SelAcc === null) {
+            fb.className = 'feedback-box bad visible';
+            fb.textContent = lang === 'cat' ? 'Tria primer el tipus i si porta accent!' : '¡Elige primero el tipo y si lleva tilde!';
+            return;
+        }
+        if (n2Locked) return;
+        n2Locked = true;
+        var ok = (n2SelType === currentItem.type && n2SelAcc === currentItem.needsAccent);
+        addScore(ok);
+        fb.className = 'feedback-box ' + (ok ? 'ok' : 'bad') + ' visible';
+        fb.innerHTML = (ok ? '🎉 ' : '❌ ') + '<strong>' + currentItem.correct.toUpperCase() + '</strong> — ' + currentItem.rule;
+        if (ok) setTimeout(loadN2, 1800);
+    };
+
+    // --- NIVELL 3 ---
+    window.setN3Sub = function (sub, btn) {
+        n3Sub = sub;
+        document.querySelectorAll('#view-n3 .sub-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('n3-acc-panel').style.display = sub === 'accents' ? 'block' : 'none';
+        document.getElementById('n3-dia-panel').style.display = sub === 'diacritics' ? 'block' : 'none';
+        loadN3();
+    };
+
+    function loadN3() {
+        n3Locked = false;
+        document.getElementById('n3-feedback').className = 'feedback-box';
+        if (n3Sub === 'accents') {
+            currentItem = drawFromDeck(lang + '-n3acc', window.ACCENTUACIO_DB[lang].n3_accents);
+            var w = currentItem.plain;
+            var idx = currentItem.targetIdx;
+            document.getElementById('n3-word-display').innerHTML =
+                w.slice(0, idx) + '<span class="target-char-hi">' + w[idx] + '</span>' + w.slice(idx + 1);
+            var cbox = document.getElementById('n3-acc-choices');
+            cbox.innerHTML = '';
+            currentItem.choices.forEach(function (ch) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'syl-pill';
+                b.style.textTransform = 'none';
+                b.textContent = ch;
+                b.onclick = function () {
+                    if (n3Locked) return;
+                    n3Locked = true;
+                    var ok = ch === currentItem.expectedChar;
+                    b.classList.add(ok ? 'ok' : 'bad');
+                    addScore(ok);
+                    var fb = document.getElementById('n3-feedback');
+                    fb.className = 'feedback-box ' + (ok ? 'ok' : 'bad') + ' visible';
+                    fb.innerHTML = (ok ? '🎉 ' : '❌ ') + '<strong>' + currentItem.correct.toUpperCase() + '</strong> — ' + currentItem.rule;
+                    if (ok) setTimeout(loadN3, 1700);
+                };
+                cbox.appendChild(b);
+            });
+        } else {
+            currentItem = drawFromDeck(lang + '-n3dia', window.ACCENTUACIO_DB[lang].n3_diacritics);
+            document.getElementById('n3-dia-sentence').innerHTML =
+                currentItem.sentence.replace('___', '<span class="target-char-hi">_____</span>');
+            var dbox = document.getElementById('n3-dia-choices');
+            dbox.innerHTML = '';
+            currentItem.options.forEach(function (opt) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'syl-pill';
+                b.style.textTransform = 'none';
+                b.textContent = opt;
+                b.onclick = function () {
+                    if (n3Locked) return;
+                    n3Locked = true;
+                    var ok = opt === currentItem.answer;
+                    b.classList.add(ok ? 'ok' : 'bad');
+                    addScore(ok);
+                    var fb = document.getElementById('n3-feedback');
+                    fb.className = 'feedback-box ' + (ok ? 'ok' : 'bad') + ' visible';
+                    fb.innerHTML = (ok ? '🎉 ' : '❌ ') + '<strong>' + currentItem.answer + '</strong> — ' + currentItem.rule;
+                    if (ok) setTimeout(loadN3, 1800);
+                };
+                dbox.appendChild(b);
+            });
+        }
+    }
+
+    // --- XULETA DE NORMES ---
+    function renderRules() {
+        var box = document.getElementById('rules-content');
+        if (lang === 'cat') {
+            box.innerHTML =
+                '<h2 class="title-brutal" style="margin-top:0; font-size:1.5em; background:#ef476f;">Normes d\'Accentuació (Català · IEC)</h2>' +
+                '<div class="rules-grid">' +
+                '<div class="rule-card" style="background:#ffb3c6;"><h3>1. Agudes</h3><p>Força a l\'última síl·laba. S\'accentuen si acaben en: <strong>a, e, i, o, u, as, es, is, os, us, en, in</strong>.<br>Ex.: <em>sofà, cafè, matí, camió, autobús, jardí</em>.</p></div>' +
+                '<div class="rule-card" style="background:#ffe6a7;"><h3>2. Planes</h3><p>Força a la penúltima síl·laba. S\'accentuen quan <strong>NO</strong> acaben en les 12 terminacions anteriors.<br>Ex.: <em>fàcil, telèfon, còmic, arbres (no)</em>.</p></div>' +
+                '<div class="rule-card" style="background:#b7e4c7;"><h3>3. Esdrúixoles</h3><p>Força a l\'antepenúltima síl·laba. S\'accentuen <strong>SEMPRE</strong>!<br>Ex.: <em>música, màquina, pàgina, fàbrica</em>.</p></div>' +
+                '<div class="rule-card" style="background:#a2d2ff;"><h3>4. Obert (à, è, ò) vs. Tancat (é, í, ó, ú)</h3><p>La <strong>A</strong> sempre és oberta (à). Les vocals <strong>I, U</strong> sempre són tancades (í, ú). La <strong>E</strong> i la <strong>O</strong> depenen del so!</p></div>' +
+                '</div>' +
+                '<h3 style="text-transform:uppercase; font-weight:900;">Els 15 Accents Diacrítics Oficials (IEC 2016)</h3>' +
+                '<table class="diacritic-table"><thead><tr><th>Amb accent</th><th>Sense accent</th><th>Amb accent</th><th>Sense accent</th></tr></thead><tbody>' +
+                '<tr><td><strong>bé</strong> (correcte)</td><td>be (xai, lletra)</td><td><strong>sé</strong> (saber)</td><td>se (pronom)</td></tr>' +
+                '<tr><td><strong>déu</strong> (divinitat)</td><td>deu (10, deure)</td><td><strong>sí</strong> (afirmació)</td><td>si (condició)</td></tr>' +
+                '<tr><td><strong>és</strong> (ser)</td><td>es (pronom)</td><td><strong>sòl</strong> (terra)</td><td>sol (astre, sol)</td></tr>' +
+                '<tr><td><strong>mà</strong> (cos)</td><td>ma (possessiu)</td><td><strong>són</strong> (ser)</td><td>son (dormir)</td></tr>' +
+                '<tr><td><strong>més</strong> (quantitat)</td><td>mes (any)</td><td><strong>té</strong> (tenir)</td><td>te (infusió, pronom)</td></tr>' +
+                '<tr><td><strong>món</strong> (planeta)</td><td>mon (possessiu)</td><td><strong>ús</strong> (utilitzar)</td><td>us (pronom)</td></tr>' +
+                '<tr><td><strong>pèl</strong> (cabell)</td><td>pel (per + el)</td><td><strong>vós</strong> (tractament)</td><td>vos (pronom)</td></tr>' +
+                '<tr><td><strong>què</strong> (pregunta)</td><td>que (conjunció)</td><td></td><td></td></tr>' +
+                '</tbody></table>';
+        } else {
+            box.innerHTML =
+                '<h2 class="title-brutal" style="margin-top:0; font-size:1.5em; background:#118ab2;">Normas de Acentuación (Castellano · RAE)</h2>' +
+                '<div class="rules-grid">' +
+                '<div class="rule-card" style="background:#a2d2ff;"><h3>1. Agudas</h3><p>Fuerza en la última sílaba. Llevan tilde cuando terminan en <strong>-n, -s o vocal</strong>.<br>Ej.: <em>camión, sofá, autobús, café</em>.</p></div>' +
+                '<div class="rule-card" style="background:#ffe6a7;"><h3>2. Llanas</h3><p>Fuerza en la penúltima sílaba. Llevan tilde cuando <strong>NO</strong> terminan en -n, -s ni vocal.<br>Ej.: <em>árbol, lápiz, azúcar, fácil</em>.</p></div>' +
+                '<div class="rule-card" style="background:#b7e4c7;"><h3>3. Esdrújulas</h3><p>Fuerza en la antepenúltima sílaba. Llevan tilde <strong>SIEMPRE</strong>!<br>Ej.: <em>música, pájaro, teléfono, número</em>.</p></div>' +
+                '<div class="rule-card" style="background:#ffb3c6;"><h3>4. Hiatos y Diéresis</h3><p>Vocal abierta + vocal cerrada tónica (<strong>í, ú</strong>): siempre lleva tilde para romper el diptongo (<em>país, baúl, día</em>). Diéresis (ü) en <em>güe / güi</em>.</p></div>' +
+                '</div>' +
+                '<h3 style="text-transform:uppercase; font-weight:900;">Tilde Diacrítica (RAE 2010)</h3>' +
+                '<table class="diacritic-table"><thead><tr><th>Con tilde</th><th>Sin tilde</th><th>Con tilde</th><th>Sin tilde</th></tr></thead><tbody>' +
+                '<tr><td><strong>tú</strong> (pronombre)</td><td>tu (posesivo)</td><td><strong>sé</strong> (saber/ser)</td><td>se (pronombre)</td></tr>' +
+                '<tr><td><strong>él</strong> (pronombre)</td><td>el (artículo)</td><td><strong>más</strong> (cantidad)</td><td>mas (pero)</td></tr>' +
+                '<tr><td><strong>mí</strong> (pronombre)</td><td>mi (posesivo/nota)</td><td><strong>qué</strong> (pregunta)</td><td>que (conjunción)</td></tr>' +
+                '<tr><td><strong>sí</strong> (afirmación)</td><td>si (condición)</td><td><strong>cuándo / dónde</strong></td><td>cuando / donde</td></tr>' +
+                '<tr><td><strong>té</strong> (infusión)</td><td>te (pronombre)</td><td><strong>quién / cuál</strong></td><td>quien / cual</td></tr>' +
+                '<tr><td><strong>dé</strong> (verbo dar)</td><td>de (preposición)</td><td></td><td></td></tr>' +
+                '</tbody></table>';
+        }
+    }
+
+    // --- FITXA IMPRIMIBLE (12 exercicis sense repetir) ---
+    window.printAccentWorksheet = function () {
+        var db = window.ACCENTUACIO_DB[lang];
+        var includeKey = document.getElementById('chk-print-key').checked;
+        var title = lang === 'cat' ? 'Fitxa d\'Accentuació — Nom: _______________________' : 'Ficha de Acentuación — Nombre: _______________________';
+        var html = '<h2 style="text-align:center; text-transform:uppercase; margin:0 0 14px 0;">' + title + '</h2>';
+        var answers = [];
+
+        if (level === 'n1' || level === 'rules') {
+            var items = shuffle(db.n1).slice(0, 12);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'Separa en síl·labes i encercla la síl·laba tònica:' : 'Separa en sílabas y rodea la sílaba tónica:') + '</p>';
+            items.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 1) + '. <strong>' + it.word.toUpperCase() + '</strong> &rarr; _________________________________</div>';
+                answers.push((i + 1) + '. ' + it.syllables.map(function (s, idx) { return idx === it.tonic ? '[' + s.toUpperCase() + ']' : s; }).join(' - '));
+            });
+        } else if (level === 'n2') {
+            var items2 = shuffle(db.n2).slice(0, 12);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'Classifica (Aguda/Plana/Esdrúixola) i posa l\'accent gràfic si cal:' : 'Clasifica (Aguda/Llana/Esdrújula) y pon la tilde si corresponde:') + '</p>';
+            items2.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 1) + '. <strong>' + it.rawPlain.toUpperCase() + '</strong> (' + it.syllables.map(function (s, idx) { return idx === it.tonic ? s.toUpperCase() : s; }).join('-') + ') &rarr; Tipus: ____________ · Escriu-la: ____________</div>';
+                answers.push((i + 1) + '. ' + it.correct + ' (' + it.type + ')');
+            });
+        } else {
+            var accItems = shuffle(db.n3_accents).slice(0, 6);
+            var diaItems = shuffle(db.n3_diacritics).slice(0, 6);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'A) Escriu la paraula amb l\'accent o dièresi correcte:' : 'A) Escribe la palabra con la tilde o diéresis correcta:') + '</p>';
+            accItems.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 1) + '. ' + it.plain + ' (' + it.choices.join(' / ') + ') &rarr; ___________________</div>';
+                answers.push((i + 1) + '. ' + it.correct);
+            });
+            html += '<p style="font-weight:700; margin-top:12px;">' + (lang === 'cat' ? 'B) Completa amb el diacrític adequat:' : 'B) Completa con la palabra diacrítica adecuada:') + '</p>';
+            diaItems.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 7) + '. ' + it.sentence + ' (' + it.options.join(' / ') + ')</div>';
+                answers.push((i + 7) + '. ' + it.answer);
+            });
+        }
+
+        if (includeKey) {
+            html += '<div class="print-answers"><strong>' + (lang === 'cat' ? 'Solucionari (Mestre):' : 'Solucionario (Docente):') + '</strong><br>' + answers.join(' &nbsp;|&nbsp; ') + '</div>';
+        }
+        document.getElementById('print-sheet').innerHTML = html;
+        window.print();
+    };
+
+    window.nextItem = function () {
+        if (level === 'n1') loadN1();
+        else if (level === 'n2') loadN2();
+        else if (level === 'n3') loadN3();
+    };
+
+    window.setLevel = function (lv, btn) {
+        level = lv;
+        document.querySelectorAll('.level-view').forEach(function (v) { v.classList.remove('active'); });
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.getElementById('view-' + lv).classList.add('active');
+        if (btn) btn.classList.add('active');
+        document.getElementById('stats-strip').style.display = lv === 'rules' ? 'none' : 'flex';
+        if (lv === 'rules') renderRules();
+        else nextItem();
+    };
+
+    window.setLang = function (l) {
+        lang = l;
+        updateTexts();
+        if (level === 'rules') renderRules();
+        else nextItem();
+    };
+
+    updateTexts();
+    nextItem();
+})();
+</script>

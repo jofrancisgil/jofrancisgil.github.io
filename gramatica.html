@@ -1,0 +1,1074 @@
+---
+layout: default
+title: Jo Recursos - Analitzador Gramatical
+---
+
+<style>
+    .lang-app-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .top-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .lang-switch,
+    .main-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .switch-btn,
+    .tab-btn {
+        background: #ffffff;
+        color: #000000;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 10px 16px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.92rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .switch-btn.active { background: #ef476f; color: #ffffff; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+    .switch-btn.active-esp { background: #118ab2; color: #ffffff; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+    .tab-btn.active { background: #cdb4db; transform: translate(2px, 2px); box-shadow: 2px 2px 0px #000; }
+
+    .gram-panel {
+        background: #ffffff;
+        border: 5px solid #000000;
+        box-shadow: 10px 10px 0px #000000;
+        padding: 26px 22px;
+        margin-bottom: 36px;
+    }
+
+    .sub-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 3px dashed #000000;
+    }
+
+    .lvl-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .lvl-btn {
+        background: #ffffff;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 7px 12px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .lvl-btn.active { background: #ffd166; transform: translate(2px, 2px); box-shadow: 1px 1px 0px #000; }
+
+    .stat-badge {
+        display: inline-block;
+        border: 3px solid #000000;
+        background: #b7e4c7;
+        padding: 6px 11px;
+        font-weight: 900;
+        font-size: 0.88rem;
+    }
+
+    .deck-badge { background: #a2d2ff; }
+
+    .gram-view { display: none; }
+    .gram-view.active { display: block; }
+
+    /* PINZELLS DE CATEGORIES */
+    .brush-palette {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding: 12px;
+        border: 3px solid #000000;
+        background: #fdfdfd;
+    }
+
+    .brush-btn {
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 8px 12px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 0.86rem;
+        text-transform: uppercase;
+        cursor: pointer;
+        background: #ffffff;
+    }
+
+    .brush-btn.active {
+        outline: 4px solid #000000;
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000000;
+    }
+
+    /* COLORS CATEGORIES */
+    .cat-N { background: #a2d2ff !important; }
+    .cat-V { background: #ffb3c6 !important; }
+    .cat-ADJ { background: #b7e4c7 !important; }
+    .cat-DET { background: #ffe6a7 !important; }
+    .cat-PRON { background: #cdb4db !important; }
+    .cat-ADV { background: #ffd166 !important; }
+    .cat-PREP { background: #90e0ef !important; }
+    .cat-CONJ { background: #fbc4ab !important; }
+    .cat-SUBJ { background: #a2d2ff !important; }
+    .cat-PRED { background: #ffb3c6 !important; }
+
+    .sentence-stage {
+        border: 4px solid #000000;
+        background: #ffffff;
+        padding: 26px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 8px;
+        margin-bottom: 18px;
+        min-height: 110px;
+    }
+
+    .word-token {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        border: 3px solid #000000;
+        box-shadow: 3px 3px 0px #000000;
+        padding: 10px 14px;
+        background: #ffffff;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.25rem;
+        font-weight: 900;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.1s ease;
+    }
+
+    .word-token:hover { transform: translate(-1px, -2px); }
+
+    .word-token.context-only {
+        background: #f1f3f5;
+        border-style: dashed;
+        box-shadow: none;
+        cursor: help;
+    }
+
+    .word-token.res-ok { outline: 4px solid #2d6a4f; }
+    .word-token.res-bad { outline: 4px solid #d90429; }
+
+    .tok-tag {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        background: #000000;
+        color: #ffffff;
+        padding: 2px 6px;
+        margin-top: 5px;
+    }
+
+    .dot-end {
+        font-size: 1.8rem;
+        font-weight: 900;
+        margin-left: 2px;
+    }
+
+    .action-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .feedback-box {
+        border: 4px solid #000000;
+        padding: 14px 16px;
+        margin-top: 16px;
+        font-weight: 900;
+        line-height: 1.45;
+        display: none;
+    }
+
+    .feedback-box.visible { display: block; }
+    .feedback-box.ok { background: #b7e4c7; }
+    .feedback-box.bad { background: #ffb3c6; }
+
+    /* TEMPS VERBALS */
+    .verb-sentence {
+        font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+        font-weight: 900;
+        line-height: 1.55;
+        background: #ffe6a7;
+        border: 4px solid #000000;
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .verb-hi {
+        display: inline-block;
+        background: #ef476f;
+        color: #ffffff;
+        border: 3px solid #000000;
+        padding: 2px 10px;
+    }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .opt-btn {
+        background: #ffffff;
+        border: 4px solid #000000;
+        box-shadow: 4px 4px 0px #000000;
+        padding: 14px 16px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 900;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .opt-btn:hover { background: #ffd166; }
+    .opt-btn.ok { background: #b7e4c7; }
+    .opt-btn.bad { background: #ffb3c6; }
+
+    /* MODE PISSARRA */
+    .board-input-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .board-input-row input[type="text"] {
+        flex: 1;
+        min-width: 240px;
+        padding: 12px 14px;
+        border: 4px solid #000000;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .board-stage .word-token {
+        font-size: 1.55rem;
+        padding: 12px 16px;
+    }
+
+    .elliptic-bar {
+        border: 3px solid #000;
+        background: #ffe6a7;
+        padding: 12px;
+        margin-bottom: 16px;
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .elliptic-bar.visible { display: flex; }
+
+    /* FITXA IMPRIMIBLE */
+    .print-sheet { display: none; }
+
+    @media print {
+        .no-print { display: none !important; }
+        .print-sheet { display: block !important; }
+        .print-item {
+            border: 2px solid #000;
+            padding: 10px 12px;
+            margin-bottom: 9px;
+            font-weight: 700;
+            page-break-inside: avoid;
+        }
+        .print-answers {
+            margin-top: 18px;
+            border-top: 3px dashed #000;
+            padding-top: 10px;
+            font-size: 0.9rem;
+            page-break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="lang-app-bar no-print">
+    <a href="llengues.html" class="btn-brutal btn-brutal-secondary">
+        <i class="fas fa-arrow-left"></i> <span id="ui-back">Tornar a Llengües</span>
+    </a>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+        <label style="font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px; background:#fff; border:3px solid #000; padding:8px 12px;">
+            <input type="checkbox" id="chk-print-key" checked> <span id="ui-print-key">Incloure Solucionari</span>
+        </label>
+        <button type="button" class="btn-brutal" onclick="printGramWorksheet()">
+            <i class="fas fa-print"></i> <span id="ui-print">Imprimir Fitxa</span>
+        </button>
+    </div>
+</div>
+
+<div class="hero-brutal hero-purple no-print" style="margin-bottom: 28px; padding: 30px 28px;">
+    <h1><i class="fas fa-layer-group"></i> <span id="ui-hero-title">Analitzador Gramatical</span></h1>
+    <p class="subtitle" id="ui-hero-sub">
+        Categories gramaticals, subjecte i predicat, temps verbals en 3 nivells i mode pissarra per a l'aula.
+    </p>
+</div>
+
+<div class="top-controls no-print">
+    <div class="lang-switch" role="group" aria-label="Idioma">
+        <button type="button" class="switch-btn active" id="lang-cat" onclick="setLang('cat')">Català</button>
+        <button type="button" class="switch-btn" id="lang-esp" onclick="setLang('esp')">Castellano</button>
+    </div>
+
+    <div class="main-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-morph" onclick="setTab('morph', this)">1. Categories</button>
+        <button type="button" class="tab-btn" id="tab-syntax" onclick="setTab('syntax', this)">2. Subjecte i Predicat</button>
+        <button type="button" class="tab-btn" id="tab-verbs" onclick="setTab('verbs', this)">3. Temps Verbals</button>
+        <button type="button" class="tab-btn" id="tab-board" onclick="setTab('board', this)"><i class="fas fa-chalkboard-teacher"></i> <span id="ui-tab-board">Mode Pissarra</span></button>
+    </div>
+</div>
+
+<div class="gram-panel no-print">
+    <div class="sub-controls" id="sub-controls">
+        <div class="lvl-group" id="lvl-group">
+            <button type="button" class="lvl-btn active" id="lvl-1" onclick="setLevel(1)">Nivell 1</button>
+            <button type="button" class="lvl-btn" id="lvl-2" onclick="setLevel(2)">Nivell 2</button>
+            <button type="button" class="lvl-btn" id="lvl-3" onclick="setLevel(3)">Nivell 3</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <span class="stat-badge deck-badge" id="deck-progress">Frase 1 / 45 · Sense repetir</span>
+            <span class="stat-badge">Encerts: <span id="g-score">0</span></span>
+            <span class="stat-badge" style="background:#ffe6a7;">Ratxa: <span id="g-streak">0</span></span>
+        </div>
+    </div>
+
+    <!-- PESTANYA 1: MORFOLOGIA -->
+    <section id="view-morph" class="gram-view active">
+        <p id="morph-instr" style="font-weight:900; margin:0 0 12px 0;"></p>
+        <div id="morph-brushes" class="brush-palette"></div>
+        <div id="morph-stage" class="sentence-stage"></div>
+        <div class="action-strip">
+            <button type="button" class="btn-brutal" onclick="checkMorph()">
+                <i class="fas fa-check"></i> <span id="ui-check-m">Comprovar</span>
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="hintMorph()">
+                <i class="fas fa-lightbulb"></i> Pista
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="revealMorph()">
+                <i class="fas fa-eye"></i> <span id="ui-reveal-m">Mostrar solució</span>
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="loadCurrent()">
+                <i class="fas fa-forward"></i> <span id="ui-next-m">Següent</span>
+            </button>
+        </div>
+        <div id="morph-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- PESTANYA 2: SINTAXI (SUBJECTE I PREDICAT) -->
+    <section id="view-syntax" class="gram-view">
+        <p id="syntax-instr" style="font-weight:900; margin:0 0 12px 0;"></p>
+        <div class="brush-palette" id="syntax-brushes">
+            <button type="button" class="brush-btn cat-SUBJ active" id="syn-brush-subj" onclick="setSyntaxBrush('SUBJ', this)">Subjecte</button>
+            <button type="button" class="brush-btn cat-PRED" id="syn-brush-pred" onclick="setSyntaxBrush('PRED', this)">Predicat</button>
+            <button type="button" class="brush-btn" id="syn-brush-clear" onclick="setSyntaxBrush(null, this)">Goma</button>
+            <button type="button" class="brush-btn" id="syn-btn-elliptic" style="display:none; background:#ffd166;" onclick="toggleElliptic()">
+                <i class="fas fa-ghost"></i> Subjecte El·líptic / Impersonal
+            </button>
+        </div>
+
+        <div id="elliptic-bar" class="elliptic-bar">
+            <strong id="ui-elliptic-ask">Quin és el subjecte omès?</strong>
+            <select id="elliptic-select" style="padding:8px 12px; border:3px solid #000; font-family:'Courier New',monospace; font-weight:900;"></select>
+        </div>
+
+        <div id="syntax-stage" class="sentence-stage"></div>
+        <div class="action-strip">
+            <button type="button" class="btn-brutal" onclick="checkSyntax()">
+                <i class="fas fa-check"></i> <span id="ui-check-s">Comprovar</span>
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="revealSyntax()">
+                <i class="fas fa-eye"></i> <span id="ui-reveal-s">Mostrar solució</span>
+            </button>
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="loadCurrent()">
+                <i class="fas fa-forward"></i> <span id="ui-next-s">Següent</span>
+            </button>
+        </div>
+        <div id="syntax-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- PESTANYA 3: TEMPS VERBALS -->
+    <section id="view-verbs" class="gram-view">
+        <p id="verbs-instr" style="font-weight:900; margin:0 0 12px 0;"></p>
+        <div id="verb-sentence" class="verb-sentence"></div>
+        <div id="verb-options" class="options-grid"></div>
+        <div class="action-strip">
+            <button type="button" class="btn-brutal btn-brutal-secondary" onclick="loadCurrent()">
+                <i class="fas fa-forward"></i> <span id="ui-next-v">Següent</span>
+            </button>
+        </div>
+        <div id="verb-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- PESTANYA 4: MODE PISSARRA (MESTRE) -->
+    <section id="view-board" class="gram-view">
+        <h2 style="margin:0 0 10px 0; text-transform:uppercase; font-weight:900;" id="board-title">Mode Pissarra per al Mestre</h2>
+        <p style="font-weight:700; margin:0 0 14px 0;" id="board-sub">
+            Escriu qualsevol frase per analitzar-la en directe amb tota la classe a la pissarra digital.
+        </p>
+        <div class="board-input-row">
+            <input type="text" id="board-input" placeholder="Ex.: Els alumnes de cinquè preparen un mural fantàstic">
+            <button type="button" class="btn-brutal" onclick="loadBoardSentence()">
+                <i class="fas fa-upload"></i> <span id="ui-board-load">Carregar Frase</span>
+            </button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <button type="button" class="lvl-btn active" id="bm-morph" onclick="setBoardMode('morph', this)">Morfologia (8 cat.)</button>
+            <button type="button" class="lvl-btn" id="bm-syntax" onclick="setBoardMode('syntax', this)">Subjecte / Predicat</button>
+            <button type="button" class="lvl-btn" id="bm-hide" onclick="toggleBoardTags()" style="background:#a2d2ff;">
+                <i class="fas fa-eye-slash"></i> Amagar/Mostrar etiquetes
+            </button>
+            <button type="button" class="lvl-btn" onclick="clearBoardMarks()" style="background:#ffb3c6;">
+                <i class="fas fa-trash"></i> Netejar marques
+            </button>
+        </div>
+
+        <div id="board-brushes" class="brush-palette"></div>
+        <div id="board-stage" class="sentence-stage board-stage"></div>
+    </section>
+</div>
+
+<!-- FITXA IMPRIMIBLE -->
+<div id="print-sheet" class="print-sheet"></div>
+
+<script src="js/gramatica-db.js"></script>
+<script>
+(function () {
+    var params = new URLSearchParams(window.location.search);
+    var lang = params.get('lang') === 'esp' ? 'esp' : 'cat';
+    var activeTab = 'morph';
+    var level = 1;
+    var score = 0;
+    var streak = 0;
+    var decks = {};
+    var currentItem = null;
+
+    // Estat Morfologia
+    var morphBrush = 'N';
+    var userMorph = [];
+    var morphChecked = false;
+
+    // Estat Sintaxi
+    var synBrush = 'SUBJ';
+    var userSyn = [];
+    var isEllipticMode = false;
+    var synChecked = false;
+
+    // Estat Temps Verbals
+    var verbLocked = false;
+
+    // Estat Mode Pissarra
+    var boardTokens = [];
+    var boardMarks = [];
+    var boardMode = 'morph';
+    var boardBrush = 'N';
+    var boardHideTags = false;
+
+    var CAT_NAMES = {
+        cat: {
+            N: 'Nom', V: 'Verb', ADJ: 'Adjectiu', DET: 'Determinant',
+            PRON: 'Pronom', ADV: 'Adverbi', PREP: 'Preposició', CONJ: 'Conjunció',
+            SUBJ: 'Subjecte', PRED: 'Predicat', CLEAR: 'Goma'
+        },
+        esp: {
+            N: 'Nombre', V: 'Verbo', ADJ: 'Adjetivo', DET: 'Determinante',
+            PRON: 'Pronombre', ADV: 'Adverbio', PREP: 'Preposición', CONJ: 'Conjunción',
+            SUBJ: 'Sujeto', PRED: 'Predicado', CLEAR: 'Goma'
+        }
+    };
+
+    var I18N = {
+        cat: {
+            back: "Tornar a Llengües",
+            print: "Imprimir Fitxa",
+            printKey: "Incloure Solucionari",
+            heroTitle: "Analitzador Gramatical",
+            heroSub: "Categories gramaticals, subjecte i predicat, temps verbals en 3 nivells i mode pissarra per a l'aula.",
+            tab1: "1. Categories",
+            tab2: "2. Subjecte i Predicat",
+            tab3: "3. Temps Verbals",
+            tab4: "Mode Pissarra",
+            l1: "Nivell 1", l2: "Nivell 2", l3: "Nivell 3",
+            check: "Comprovar", reveal: "Mostrar solució", next: "Següent",
+            mInstr1: "Tria un pinzell (Nom, Verb, Adjectiu) i pinta les paraules corresponents. Els determinants en gris no cal pintar-los en aquest nivell.",
+            mInstr2: "Nivell 2 (6 categories): pinta TOTES les paraules de la frase (Nom, Verb, Adjectiu, Determinant, Pronom, Adverbi).",
+            mInstr3: "Nivell 3 (8 categories): analitza TOTES les paraules incloent Preposicions i Conjuncions.",
+            sInstr1: "Nivell 1: pinta el Subjecte en blau i el Predicat en rosa.",
+            sInstr2: "Nivell 2: vigila! El subjecte pot anar al darrere o al mig de l'oració.",
+            sInstr3: "Nivell 3: pot haver-hi subjectes compostos, el·líptics (omesos) o oracions impersonals!",
+            vInstr: "Identifica el temps o forma del verb destacat dins de l'oració:",
+            ellipticAsk: "Quin és el subjecte omès?",
+            ellipticOpts: ["Jo", "Tu", "Ell / Ella", "Nosaltres", "Vosaltres", "Ells / Elles", "Impersonal"],
+            boardDefault: "Els alumnes de cinquè preparen un mural fantàstic",
+            boardTitle: "Mode Pissarra per al Mestre",
+            boardSub: "Escriu qualsevol frase per analitzar-la en directe amb tota la classe a la pissarra digital.",
+            boardLoad: "Carregar Frase",
+            phraseLabel: "Frase", noRepeat: "Sense repetir"
+        },
+        esp: {
+            back: "Volver a Lenguas",
+            print: "Imprimir Ficha",
+            printKey: "Incluir Solucionario",
+            heroTitle: "Analizador Gramatical",
+            heroSub: "Categorías gramaticales, sujeto y predicado, tiempos verbales en 3 niveles y modo pizarra para el aula.",
+            tab1: "1. Categorías",
+            tab2: "2. Sujeto y Predicado",
+            tab3: "3. Tiempos Verbales",
+            tab4: "Modo Pizarra",
+            l1: "Nivel 1", l2: "Nivel 2", l3: "Nivel 3",
+            check: "Comprobar", reveal: "Mostrar solución", next: "Siguiente",
+            mInstr1: "Elige un pincel (Nombre, Verbo, Adjetivo) y pinta sus palabras. Los determinantes en gris no se analizan en este nivel.",
+            mInstr2: "Nivel 2 (6 categorías): clasifica TODAS las palabras (Nombre, Verbo, Adjetivo, Determinante, Pronombre, Adverbio).",
+            mInstr3: "Nivel 3 (8 categorías): analiza TODAS las palabras incluyendo Preposiciones y Conjunciones.",
+            sInstr1: "Nivel 1: pinta el Sujeto en azul y el Predicado en rosa.",
+            sInstr2: "Nivel 2: ¡cuidado! El sujeto puede ir detrás o en medio de la oración.",
+            sInstr3: "Nivel 3: ¡puede haber sujetos compuestos, elípticos (omitidos) u oraciones impersonales!",
+            vInstr: "Identifica el tiempo o forma del verbo destacado en la oración:",
+            ellipticAsk: "¿Cuál es el sujeto omitido?",
+            ellipticOpts: ["Yo", "Tú", "Él / Ella", "Nosotros", "Vosotros", "Ellos / Ellas", "Impersonal"],
+            boardDefault: "Los alumnos de quinto preparan un mural fantástico",
+            boardTitle: "Modo Pizarra para el Docente",
+            boardSub: "Escribe cualquier oración para analizarla en directo con toda la clase en la pizarra digital.",
+            boardLoad: "Cargar Oración",
+            phraseLabel: "Oración", noRepeat: "Sin repetir"
+        }
+    };
+
+    function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+    }
+
+    function drawFromDeck(key, source) {
+        if (!decks[key] || decks[key].index >= decks[key].items.length) {
+            decks[key] = { items: shuffle(source), index: 0 };
+        }
+        var d = decks[key];
+        var item = d.items[d.index];
+        d.index++;
+        var t = I18N[lang];
+        document.getElementById('deck-progress').textContent =
+            t.phraseLabel + ' ' + d.index + ' / ' + d.items.length + ' · ' + t.noRepeat;
+        return item;
+    }
+
+    function addScore(ok) {
+        if (ok) { score++; streak++; }
+        else { streak = 0; }
+        document.getElementById('g-score').textContent = score;
+        document.getElementById('g-streak').textContent = streak;
+    }
+
+    function updateTexts() {
+        var t = I18N[lang];
+        document.getElementById('ui-back').textContent = t.back;
+        document.getElementById('ui-print').textContent = t.print;
+        document.getElementById('ui-print-key').textContent = t.printKey;
+        document.getElementById('ui-hero-title').textContent = t.heroTitle;
+        document.getElementById('ui-hero-sub').textContent = t.heroSub;
+        document.getElementById('tab-morph').textContent = t.tab1;
+        document.getElementById('tab-syntax').textContent = t.tab2;
+        document.getElementById('tab-verbs').textContent = t.tab3;
+        document.getElementById('ui-tab-board').textContent = t.tab4;
+        document.getElementById('lvl-1').textContent = t.l1;
+        document.getElementById('lvl-2').textContent = t.l2;
+        document.getElementById('lvl-3').textContent = t.l3;
+        document.getElementById('ui-check-m').textContent = t.check;
+        document.getElementById('ui-reveal-m').textContent = t.reveal;
+        document.getElementById('ui-next-m').textContent = t.next;
+        document.getElementById('ui-check-s').textContent = t.check;
+        document.getElementById('ui-reveal-s').textContent = t.reveal;
+        document.getElementById('ui-next-s').textContent = t.next;
+        document.getElementById('ui-next-v').textContent = t.next;
+        document.getElementById('verbs-instr').textContent = t.vInstr;
+        document.getElementById('syn-brush-subj').textContent = CAT_NAMES[lang].SUBJ;
+        document.getElementById('syn-brush-pred').textContent = CAT_NAMES[lang].PRED;
+        document.getElementById('syn-brush-clear').textContent = CAT_NAMES[lang].CLEAR;
+        document.getElementById('ui-elliptic-ask').textContent = t.ellipticAsk;
+        document.getElementById('board-title').textContent = t.boardTitle;
+        document.getElementById('board-sub').textContent = t.boardSub;
+        document.getElementById('ui-board-load').textContent = t.boardLoad;
+
+        var sel = document.getElementById('elliptic-select');
+        sel.innerHTML = '';
+        t.ellipticOpts.forEach(function (o) {
+            var opt = document.createElement('option');
+            opt.value = o; opt.textContent = o;
+            sel.appendChild(opt);
+        });
+
+        document.getElementById('lang-cat').className = 'switch-btn' + (lang === 'cat' ? ' active' : '');
+        document.getElementById('lang-esp').className = 'switch-btn' + (lang === 'esp' ? ' active-esp' : '');
+    }
+
+    function getAllowedMorphTags(lv) {
+        if (lv === 1) return ['N', 'V', 'ADJ'];
+        if (lv === 2) return ['N', 'V', 'ADJ', 'DET', 'PRON', 'ADV'];
+        return ['N', 'V', 'ADJ', 'DET', 'PRON', 'ADV', 'PREP', 'CONJ'];
+    }
+
+    // --- TAB 1: MORFOLOGIA ---
+    function renderMorphBrushes() {
+        var tags = getAllowedMorphTags(level);
+        if (tags.indexOf(morphBrush) === -1) morphBrush = tags[0];
+        var box = document.getElementById('morph-brushes');
+        box.innerHTML = '';
+        tags.forEach(function (tag) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'brush-btn cat-' + tag + (morphBrush === tag ? ' active' : '');
+            b.textContent = CAT_NAMES[lang][tag];
+            b.onclick = function () {
+                morphBrush = tag;
+                renderMorphBrushes();
+            };
+            box.appendChild(b);
+        });
+        var clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'brush-btn' + (morphBrush === null ? ' active' : '');
+        clr.textContent = CAT_NAMES[lang].CLEAR;
+        clr.onclick = function () { morphBrush = null; renderMorphBrushes(); };
+        box.appendChild(clr);
+    }
+
+    function loadMorph() {
+        var t = I18N[lang];
+        document.getElementById('morph-instr').textContent = level === 1 ? t.mInstr1 : (level === 2 ? t.mInstr2 : t.mInstr3);
+        var key = lang + '-morph-n' + level;
+        currentItem = drawFromDeck(key, window.GRAMATICA_DB[lang].morph['n' + level]);
+        userMorph = new Array(currentItem.length).fill(null);
+        morphChecked = false;
+        document.getElementById('morph-feedback').className = 'feedback-box';
+        renderMorphBrushes();
+        renderMorphStage();
+    }
+
+    function renderMorphStage() {
+        var stage = document.getElementById('morph-stage');
+        stage.innerHTML = '';
+        var allowed = getAllowedMorphTags(level);
+        currentItem.forEach(function (tok, idx) {
+            var word = tok[0], expected = tok[1];
+            var isContextOnly = (level === 1 && allowed.indexOf(expected) === -1);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-token';
+            if (isContextOnly) {
+                btn.classList.add('context-only');
+                btn.innerHTML = '<span>' + word + '</span>';
+                btn.onclick = function () {
+                    var fb = document.getElementById('morph-feedback');
+                    fb.className = 'feedback-box ok visible';
+                    fb.textContent = '💡 "' + word + '" és un ' + CAT_NAMES[lang][expected] + ' (es treballa a partir del Nivell 2!).';
+                };
+            } else {
+                var chosen = userMorph[idx];
+                if (chosen) btn.classList.add('cat-' + chosen);
+                btn.innerHTML = '<span>' + word + '</span>' + (chosen ? '<span class="tok-tag">' + CAT_NAMES[lang][chosen] + '</span>' : '');
+                if (morphChecked) {
+                    btn.classList.add(chosen === expected ? 'res-ok' : 'res-bad');
+                }
+                btn.onclick = function () {
+                    morphChecked = false;
+                    userMorph[idx] = morphBrush;
+                    document.getElementById('morph-feedback').className = 'feedback-box';
+                    renderMorphStage();
+                };
+            }
+            stage.appendChild(btn);
+        });
+        var dot = document.createElement('span');
+        dot.className = 'dot-end';
+        dot.textContent = '.';
+        stage.appendChild(dot);
+    }
+
+    window.checkMorph = function () {
+        var allowed = getAllowedMorphTags(level);
+        var missing = 0, totalReq = 0, correct = 0;
+        currentItem.forEach(function (tok, idx) {
+            if (level === 1 && allowed.indexOf(tok[1]) === -1) return;
+            totalReq++;
+            if (!userMorph[idx]) missing++;
+            if (userMorph[idx] === tok[1]) correct++;
+        });
+        var fb = document.getElementById('morph-feedback');
+        if (missing > 0) {
+            fb.className = 'feedback-box bad visible';
+            fb.textContent = lang === 'cat' ? 'Falten paraules per etiquetar!' : '¡Faltan palabras por etiquetar!';
+            return;
+        }
+        morphChecked = true;
+        renderMorphStage();
+        var allOk = correct === totalReq;
+        addScore(allOk);
+        fb.className = 'feedback-box ' + (allOk ? 'ok' : 'bad') + ' visible';
+        fb.textContent = allOk
+            ? ('🎉 ' + (lang === 'cat' ? 'PERFECTE! Totes les categories correctes!' : '¡PERFECTO! ¡Todas las categorías correctas!'))
+            : ((lang === 'cat' ? 'Has encertat ' : 'Has acertado ') + correct + ' / ' + totalReq + '. ' + (lang === 'cat' ? 'Revisa les marcades en vermell!' : '¡Revisa las marcadas en rojo!'));
+    };
+
+    window.hintMorph = function () {
+        var allowed = getAllowedMorphTags(level);
+        for (var i = 0; i < currentItem.length; i++) {
+            var tok = currentItem[i];
+            if (level === 1 && allowed.indexOf(tok[1]) === -1) continue;
+            if (userMorph[i] !== tok[1]) {
+                userMorph[i] = tok[1];
+                morphChecked = false;
+                renderMorphStage();
+                var fb = document.getElementById('morph-feedback');
+                fb.className = 'feedback-box ok visible';
+                fb.textContent = '💡 ' + (lang === 'cat' ? 'Pista aplicada: "' : 'Pista aplicada: "') + tok[0] + '" → ' + CAT_NAMES[lang][tok[1]];
+                return;
+            }
+        }
+    };
+
+    window.revealMorph = function () {
+        var allowed = getAllowedMorphTags(level);
+        currentItem.forEach(function (tok, idx) {
+            if (level === 1 && allowed.indexOf(tok[1]) === -1) return;
+            userMorph[idx] = tok[1];
+        });
+        morphChecked = true;
+        renderMorphStage();
+    };
+
+    // --- TAB 2: SINTAXI ---
+    window.setSyntaxBrush = function (b, btn) {
+        synBrush = b;
+        document.querySelectorAll('#syntax-brushes .brush-btn').forEach(function (el) {
+            if (el.id !== 'syn-btn-elliptic') el.classList.remove('active');
+        });
+        if (btn) btn.classList.add('active');
+    };
+
+    window.toggleElliptic = function () {
+        isEllipticMode = !isEllipticMode;
+        document.getElementById('syn-btn-elliptic').classList.toggle('active', isEllipticMode);
+        document.getElementById('elliptic-bar').classList.toggle('visible', isEllipticMode);
+        if (isEllipticMode) {
+            userSyn = new Array(currentItem.words.length).fill('PRED');
+            renderSyntaxStage();
+        }
+    };
+
+    function loadSyntax() {
+        var t = I18N[lang];
+        document.getElementById('syntax-instr').textContent = level === 1 ? t.sInstr1 : (level === 2 ? t.sInstr2 : t.sInstr3);
+        document.getElementById('syn-btn-elliptic').style.display = level === 3 ? 'inline-block' : 'none';
+        isEllipticMode = false;
+        document.getElementById('syn-btn-elliptic').classList.remove('active');
+        document.getElementById('elliptic-bar').classList.remove('visible');
+
+        var key = lang + '-syntax-n' + level;
+        currentItem = drawFromDeck(key, window.GRAMATICA_DB[lang].syntax['n' + level]);
+        userSyn = new Array(currentItem.words.length).fill(null);
+        synChecked = false;
+        document.getElementById('syntax-feedback').className = 'feedback-box';
+        renderSyntaxStage();
+    }
+
+    function renderSyntaxStage() {
+        var stage = document.getElementById('syntax-stage');
+        stage.innerHTML = '';
+        currentItem.words.forEach(function (w, idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-token';
+            var chosen = userSyn[idx];
+            if (chosen) btn.classList.add('cat-' + chosen);
+            btn.innerHTML = '<span>' + w + '</span>' + (chosen ? '<span class="tok-tag">' + CAT_NAMES[lang][chosen] + '</span>' : '');
+            if (synChecked) {
+                var exp = currentItem.subjIndices.indexOf(idx) !== -1 ? 'SUBJ' : 'PRED';
+                btn.classList.add(chosen === exp ? 'res-ok' : 'res-bad');
+            }
+            btn.onclick = function () {
+                synChecked = false;
+                userSyn[idx] = synBrush;
+                document.getElementById('syntax-feedback').className = 'feedback-box';
+                renderSyntaxStage();
+            };
+            stage.appendChild(btn);
+        });
+    }
+
+    window.checkSyntax = function () {
+        var fb = document.getElementById('syntax-feedback');
+        if (userSyn.indexOf(null) !== -1) {
+            fb.className = 'feedback-box bad visible';
+            fb.textContent = lang === 'cat' ? 'Pinta totes les paraules entre Subjecte o Predicat!' : '¡Pinta todas las palabras entre Sujeto o Predicado!';
+            return;
+        }
+        synChecked = true;
+        renderSyntaxStage();
+        var wordsOk = currentItem.words.every(function (_, idx) {
+            var exp = currentItem.subjIndices.indexOf(idx) !== -1 ? 'SUBJ' : 'PRED';
+            return userSyn[idx] === exp;
+        });
+        var ellOk = true;
+        if (currentItem.elliptic) {
+            var chosenEll = document.getElementById('elliptic-select').value;
+            ellOk = isEllipticMode && (chosenEll === currentItem.elliptic || (currentItem.elliptic.indexOf('/') !== -1 && chosenEll.indexOf('/') !== -1));
+        } else if (isEllipticMode) {
+            ellOk = false;
+        }
+        var ok = wordsOk && ellOk;
+        addScore(ok);
+        fb.className = 'feedback-box ' + (ok ? 'ok' : 'bad') + ' visible';
+        fb.innerHTML = (ok ? '🎉 ' : '❌ ') + currentItem.note +
+            '<br><strong>Nucli Subjecte:</strong> ' + currentItem.nucleusSubj + ' · <strong>Nucli Predicat:</strong> ' + currentItem.nucleusPred;
+    };
+
+    window.revealSyntax = function () {
+        userSyn = currentItem.words.map(function (_, idx) {
+            return currentItem.subjIndices.indexOf(idx) !== -1 ? 'SUBJ' : 'PRED';
+        });
+        if (currentItem.elliptic) {
+            isEllipticMode = true;
+            document.getElementById('syn-btn-elliptic').classList.add('active');
+            document.getElementById('elliptic-bar').classList.add('visible');
+            document.getElementById('elliptic-select').value = currentItem.elliptic;
+        } else {
+            isEllipticMode = false;
+            document.getElementById('syn-btn-elliptic').classList.remove('active');
+            document.getElementById('elliptic-bar').classList.remove('visible');
+        }
+        synChecked = true;
+        renderSyntaxStage();
+        var fb = document.getElementById('syntax-feedback');
+        fb.className = 'feedback-box ok visible';
+        fb.innerHTML = currentItem.note + '<br><strong>Nucli Subjecte:</strong> ' + currentItem.nucleusSubj + ' · <strong>Nucli Predicat:</strong> ' + currentItem.nucleusPred;
+    };
+
+    // --- TAB 3: TEMPS VERBALS ---
+    function loadVerbs() {
+        verbLocked = false;
+        var filtered = window.GRAMATICA_DB[lang].verbs.filter(function (v) { return v.level === level; });
+        currentItem = drawFromDeck(lang + '-verbs-n' + level, filtered);
+        document.getElementById('verb-feedback').className = 'feedback-box';
+
+        var htmlSent = currentItem.sentence.replace(/\[([^\]]+)\]/, '<span class="verb-hi">$1</span>');
+        document.getElementById('verb-sentence').innerHTML = htmlSent;
+
+        var optBox = document.getElementById('verb-options');
+        optBox.innerHTML = '';
+        currentItem.options.forEach(function (opt) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt-btn';
+            b.textContent = opt;
+            b.onclick = function () {
+                if (verbLocked) return;
+                verbLocked = true;
+                var ok = opt === currentItem.answer;
+                b.classList.add(ok ? 'ok' : 'bad');
+                if (!ok) {
+                    Array.prototype.forEach.call(optBox.children, function (c) {
+                        if (c.textContent === currentItem.answer) c.classList.add('ok');
+                    });
+                }
+                addScore(ok);
+                var fb = document.getElementById('verb-feedback');
+                fb.className = 'feedback-box ' + (ok ? 'ok' : 'bad') + ' visible';
+                fb.innerHTML = (ok ? '🎉 ' : '❌ ') + '<strong>' + currentItem.verb + '</strong> (infinitiu: <em>' + currentItem.infinitive + '</em>) → <strong>' + currentItem.answer + '</strong>. ' + currentItem.rule;
+            };
+            optBox.appendChild(b);
+        });
+    }
+
+    // --- TAB 4: MODE PISSARRA ---
+    window.loadBoardSentence = function () {
+        var val = (document.getElementById('board-input').value || '').trim();
+        if (!val) val = I18N[lang].boardDefault;
+        boardTokens = val.replace(/[.,;!?]+$/g, '').split(/\s+/).filter(Boolean);
+        boardMarks = new Array(boardTokens.length).fill(null);
+        renderBoardStage();
+    };
+
+    window.setBoardMode = function (mode, btn) {
+        boardMode = mode;
+        boardBrush = mode === 'morph' ? 'N' : 'SUBJ';
+        boardMarks = new Array(boardTokens.length).fill(null);
+        document.getElementById('bm-morph').classList.toggle('active', mode === 'morph');
+        document.getElementById('bm-syntax').classList.toggle('active', mode === 'syntax');
+        renderBoardBrushes();
+        renderBoardStage();
+    };
+
+    window.toggleBoardTags = function () {
+        boardHideTags = !boardHideTags;
+        renderBoardStage();
+    };
+
+    window.clearBoardMarks = function () {
+        boardMarks = new Array(boardTokens.length).fill(null);
+        renderBoardStage();
+    };
+
+    function renderBoardBrushes() {
+        var tags = boardMode === 'morph' ? ['N', 'V', 'ADJ', 'DET', 'PRON', 'ADV', 'PREP', 'CONJ'] : ['SUBJ', 'PRED'];
+        var box = document.getElementById('board-brushes');
+        box.innerHTML = '';
+        tags.forEach(function (tag) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'brush-btn cat-' + tag + (boardBrush === tag ? ' active' : '');
+            b.textContent = CAT_NAMES[lang][tag];
+            b.onclick = function () { boardBrush = tag; renderBoardBrushes(); };
+            box.appendChild(b);
+        });
+        var clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'brush-btn' + (boardBrush === null ? ' active' : '');
+        clr.textContent = CAT_NAMES[lang].CLEAR;
+        clr.onclick = function () { boardBrush = null; renderBoardBrushes(); };
+        box.appendChild(clr);
+    }
+
+    function renderBoardStage() {
+        var stage = document.getElementById('board-stage');
+        stage.innerHTML = '';
+        boardTokens.forEach(function (w, idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-token';
+            var m = boardMarks[idx];
+            if (m && !boardHideTags) btn.classList.add('cat-' + m);
+            btn.innerHTML = '<span>' + w + '</span>' + (m && !boardHideTags ? '<span class="tok-tag">' + CAT_NAMES[lang][m] + '</span>' : '');
+            btn.onclick = function () {
+                boardMarks[idx] = boardBrush;
+                renderBoardStage();
+            };
+            stage.appendChild(btn);
+        });
+    }
+
+    // --- FITXA IMPRIMIBLE ---
+    window.printGramWorksheet = function () {
+        var db = window.GRAMATICA_DB[lang];
+        var includeKey = document.getElementById('chk-print-key').checked;
+        var title = lang === 'cat' ? 'Fitxa de Gramàtica — Nom: _______________________' : 'Ficha de Gramática — Nombre: _______________________';
+        var html = '<h2 style="text-align:center; text-transform:uppercase; margin:0 0 12px 0;">' + title + '</h2>';
+        var answers = [];
+
+        if (activeTab === 'morph' || activeTab === 'board') {
+            var items = shuffle(db.morph['n' + level]).slice(0, 10);
+            var allowed = getAllowedMorphTags(level);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'Indica la categoria de cada paraula (' + allowed.map(function(x){return CAT_NAMES[lang][x];}).join(', ') + '):' : 'Indica la categoría de cada palabra (' + allowed.map(function(x){return CAT_NAMES[lang][x];}).join(', ') + '):') + '</p>';
+            items.forEach(function (sent, i) {
+                var txt = sent.map(function (t) { return t[0]; }).join(' ').replace(/' /g, "'");
+                html += '<div class="print-item">' + (i + 1) + '. ' + txt + '.<br><span style="color:#666;">__________________________________________________________________</span></div>';
+                answers.push((i + 1) + '. ' + sent.map(function (t) { return t[0] + '(' + t[1] + ')'; }).join(' '));
+            });
+        } else if (activeTab === 'syntax') {
+            var sItems = shuffle(db.syntax['n' + level]).slice(0, 10);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'Subratlla el Subjecte i encercla el Predicat (indica si és el·líptic/impersonal):' : 'Subraya el Sujeto y rodea el Predicado (indica si es elíptico/impersonal):') + '</p>';
+            sItems.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 1) + '. ' + it.words.join(' ') + '.<br><span style="color:#666;">Subjecte: _____________________ · Predicat: _____________________</span></div>';
+                var sWords = it.subjIndices.map(function (x) { return it.words[x]; }).join(' ') || it.elliptic;
+                answers.push((i + 1) + '. S: ' + sWords);
+            });
+        } else {
+            var vItems = shuffle(db.verbs.filter(function (v) { return v.level === level; })).slice(0, 10);
+            html += '<p style="font-weight:700;">' + (lang === 'cat' ? 'Escriu l\'infinitiu i el temps verbal de cada verb ressaltat:' : 'Escribe el infinitivo y el tiempo verbal de cada verbo resaltado:') + '</p>';
+            vItems.forEach(function (it, i) {
+                html += '<div class="print-item">' + (i + 1) + '. ' + it.sentence + ' &rarr; ________________________</div>';
+                answers.push((i + 1) + '. ' + it.infinitive + ' (' + it.answer + ')');
+            });
+        }
+
+        if (includeKey) {
+            html += '<div class="print-answers"><strong>' + (lang === 'cat' ? 'Solucionari (Mestre):' : 'Solucionario (Docente):') + '</strong><br>' + answers.join(' &nbsp;|&nbsp; ') + '</div>';
+        }
+        document.getElementById('print-sheet').innerHTML = html;
+        window.print();
+    };
+
+    window.loadCurrent = function () {
+        if (activeTab === 'morph') loadMorph();
+        else if (activeTab === 'syntax') loadSyntax();
+        else if (activeTab === 'verbs') loadVerbs();
+    };
+
+    window.setLevel = function (lv) {
+        level = lv;
+        [1, 2, 3].forEach(function (n) {
+            document.getElementById('lvl-' + n).classList.toggle('active', n === lv);
+        });
+        loadCurrent();
+    };
+
+    window.setTab = function (tab, btn) {
+        activeTab = tab;
+        document.querySelectorAll('.gram-view').forEach(function (v) { v.classList.remove('active'); });
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.getElementById('view-' + tab).classList.add('active');
+        if (btn) btn.classList.add('active');
+        document.getElementById('sub-controls').style.display = tab === 'board' ? 'none' : 'flex';
+        if (tab === 'board') {
+            if (!boardTokens.length) {
+                document.getElementById('board-input').value = I18N[lang].boardDefault;
+                loadBoardSentence();
+            }
+            renderBoardBrushes();
+        } else {
+            loadCurrent();
+        }
+    };
+
+    window.setLang = function (l) {
+        lang = l;
+        updateTexts();
+        if (activeTab === 'board') {
+            document.getElementById('board-input').value = I18N[lang].boardDefault;
+            loadBoardSentence();
+            renderBoardBrushes();
+        } else {
+            loadCurrent();
+        }
+    };
+
+    updateTexts();
+    loadCurrent();
+})();
+</script>

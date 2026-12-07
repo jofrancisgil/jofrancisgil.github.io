@@ -24,6 +24,8 @@
         'memory-pictures.html': 'llengues.html',
         'tabooeng.html': 'llengues.html',
         'vocabularicatala.html': 'llengues.html',
+        'accentuacio.html': 'llengues.html',
+        'gramatica.html': 'llengues.html',
 
         // Medi
         'medi.html': 'medi.html',
